@@ -134,6 +134,27 @@ class BenchmarkSplitMetrics(BaseModel):
     mean_absolute_error: Optional[float] = None
 
 
+class RankAgreementMetrics(BaseModel):
+    cohen_kappa: Optional[float] = None
+    quadratic_weighted_kappa: Optional[float] = None
+    spearman_rho: Optional[float] = None
+
+
+class DelegationBinaryMetrics(BaseModel):
+    tp: int = 0
+    fp: int = 0
+    tn: int = 0
+    fn: int = 0
+    total: int = 0
+    accuracy: Optional[float] = None
+    balanced_accuracy: Optional[float] = None
+    precision: Optional[float] = None
+    recall: Optional[float] = None
+    specificity: Optional[float] = None
+    f1: Optional[float] = None
+    mcc: Optional[float] = None
+
+
 class BenchmarkComparisonSummary(BaseModel):
     benchmark_name: str
     benchmark_rows: int
@@ -155,6 +176,10 @@ class BenchmarkComparisonSummary(BaseModel):
     split_metrics: Dict[str, BenchmarkSplitMetrics] = Field(default_factory=dict)
     confusion_matrix: Dict[str, Dict[str, int]] = Field(default_factory=dict)
     mismatches: List[BenchmarkMismatchRow] = Field(default_factory=list)
+    rank_agreement: Optional[RankAgreementMetrics] = None
+    delegation_metrics: Optional[DelegationBinaryMetrics] = None
+    expected_rank_distribution: Optional[Dict[str, int]] = None
+    predicted_rank_distribution: Optional[Dict[str, int]] = None
 
 class DashboardUpdate(BaseModel):
     name: Optional[str] = None

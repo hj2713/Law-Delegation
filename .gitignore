@@ -26,6 +26,8 @@ frontend/.next/
 # Backend / Data
 backend/data/
 backend/gcp-key.json
+backups/
+/handover/
 
 # OS
 .DS_Store

@@ -1,14 +1,205 @@
 import csv
 import hashlib
 import json
+import math
+from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 from fastapi import HTTPException
 
 from app.repositories import get_db_session
-from app.schemas.dashboard import BenchmarkComparisonSummary, BenchmarkMismatchRow, BenchmarkSplitMetrics
+from app.schemas.dashboard import (
+    BenchmarkComparisonSummary,
+    BenchmarkMismatchRow,
+    BenchmarkSplitMetrics,
+    DelegationBinaryMetrics,
+    RankAgreementMetrics,
+)
 from app.services.campaign_service import campaign_service
+
+
+def _paired_non_null(y_true: Sequence[Any], y_pred: Sequence[Any]) -> tuple[list[Any], list[Any]]:
+    """Return aligned lists keeping only pairs where neither value is None."""
+    if len(y_true) != len(y_pred):
+        raise ValueError(f"Mismatched sequence lengths: {len(y_true)} vs {len(y_pred)}")
+    xs: list[Any] = []
+    ys: list[Any] = []
+    for yt, yp in zip(y_true, y_pred):
+        if yt is None or yp is None:
+            continue
+        xs.append(yt)
+        ys.append(yp)
+    return xs, ys
+
+
+def _average_ranks(values: Sequence[float]) -> list[float]:
+    """Compute 1-based ranks assigning the average rank to ties."""
+    n = len(values)
+    indexed = sorted(enumerate(values), key=lambda pair: pair[1])
+    ranks = [0.0] * n
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and indexed[j + 1][1] == indexed[i][1]:
+            j += 1
+        avg_rank = (i + j) / 2.0 + 1.0
+        for k in range(i, j + 1):
+            ranks[indexed[k][0]] = avg_rank
+        i = j + 1
+    return ranks
+
+
+def cohen_kappa_unweighted(y_true: Sequence[Any], y_pred: Sequence[Any]) -> float | None:
+    """Compute unweighted (nominal) Cohen's kappa for paired categorical labels.
+
+    Returns None when there are no valid pairs or when expected agreement P_e == 1
+    (single shared class across both raters, where kappa is mathematically undefined).
+    """
+    xs, ys = _paired_non_null(y_true, y_pred)
+    n = len(xs)
+    if n == 0:
+        return None
+    observed = sum(1 for a, b in zip(xs, ys) if a == b) / n
+    true_counts = Counter(xs)
+    pred_counts = Counter(ys)
+    categories = set(true_counts.keys()) | set(pred_counts.keys())
+    expected = sum((true_counts[c] / n) * (pred_counts[c] / n) for c in categories)
+    denom = 1.0 - expected
+    if denom <= 0.0:
+        return None
+    return round((observed - expected) / denom, 4)
+
+
+def cohen_kappa_quadratic_weighted(
+    y_true: Sequence[int | None],
+    y_pred: Sequence[int | None],
+    num_classes: int = 5,
+) -> float | None:
+    """Compute quadratic weighted Cohen's kappa (QWK) for ordinal classes 0..num_classes-1.
+
+    Penalizes disagreements quadratically with rank distance: W_{i,j} = (i - j)^2 / (K - 1)^2.
+    Returns None when there are no valid pairs, num_classes <= 1, or denominator == 0
+    (all observations concentrated in a single class).
+    """
+    if num_classes <= 1:
+        return None
+    raw_x, raw_y = _paired_non_null(y_true, y_pred)
+    observed = [[0] * num_classes for _ in range(num_classes)]
+    n = 0
+    for yt, yp in zip(raw_x, raw_y):
+        if isinstance(yt, bool) or isinstance(yp, bool):
+            continue
+        ti = int(yt)
+        pi = int(yp)
+        if 0 <= ti < num_classes and 0 <= pi < num_classes:
+            observed[ti][pi] += 1
+            n += 1
+    if n == 0:
+        return None
+
+    hist_true = [sum(observed[i]) for i in range(num_classes)]
+    hist_pred = [sum(observed[i][j] for i in range(num_classes)) for j in range(num_classes)]
+    scale = float((num_classes - 1) ** 2)
+
+    weighted_obs = 0.0
+    weighted_exp = 0.0
+    for i in range(num_classes):
+        for j in range(num_classes):
+            weight = ((i - j) ** 2) / scale
+            weighted_obs += weight * observed[i][j]
+            weighted_exp += weight * (hist_true[i] * hist_pred[j]) / n
+
+    if weighted_exp <= 0.0:
+        return None
+    return round(1.0 - (weighted_obs / weighted_exp), 4)
+
+
+def spearman_rank_correlation(
+    y_true: Sequence[float | int | None],
+    y_pred: Sequence[float | int | None],
+) -> float | None:
+    """Compute Spearman's rank correlation coefficient (rho) with average tie-ranks.
+
+    Returns None when fewer than 2 valid pairs exist or either variable is constant.
+    """
+    xs, ys = _paired_non_null(y_true, y_pred)
+    n = len(xs)
+    if n < 2:
+        return None
+    rx = _average_ranks([float(v) for v in xs])
+    ry = _average_ranks([float(v) for v in ys])
+    mean_x = sum(rx) / n
+    mean_y = sum(ry) / n
+    cov = sum((a - mean_x) * (b - mean_y) for a, b in zip(rx, ry))
+    var_x = sum((a - mean_x) ** 2 for a in rx)
+    var_y = sum((b - mean_y) ** 2 for b in ry)
+    denom = math.sqrt(var_x * var_y)
+    if denom <= 0.0:
+        return None
+    return round(cov / denom, 4)
+
+
+def binary_delegation_metrics(
+    y_true: Sequence[bool | None],
+    y_pred: Sequence[bool | None],
+) -> dict[str, Any]:
+    """Compute confusion counts and binary classification metrics for delegation (Y/N).
+
+    Metrics are returned as floats in [0.0, 1.0] (MCC in [-1.0, 1.0]) or None when undefined.
+    """
+    xs, ys = _paired_non_null(y_true, y_pred)
+    tp = fp = tn = fn = 0
+    for yt, yp in zip(xs, ys):
+        t = bool(yt)
+        p = bool(yp)
+        if t and p:
+            tp += 1
+        elif not t and p:
+            fp += 1
+        elif not t and not p:
+            tn += 1
+        else:
+            fn += 1
+
+    total = tp + fp + tn + fn
+
+    def _safe_div(num: float, den: float) -> float | None:
+        if den <= 0:
+            return None
+        return round(num / den, 4)
+
+    accuracy = _safe_div(tp + tn, total)
+    precision = _safe_div(tp, tp + fp)
+    recall = _safe_div(tp, tp + fn)
+    specificity = _safe_div(tn, tn + fp)
+    balanced_accuracy = (
+        round((recall + specificity) / 2.0, 4)
+        if recall is not None and specificity is not None
+        else None
+    )
+    f1 = (
+        round((2.0 * precision * recall) / (precision + recall), 4)
+        if precision is not None and recall is not None and (precision + recall) > 0
+        else None
+    )
+    mcc_den = math.sqrt((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn))
+    mcc = round(((tp * tn) - (fp * fn)) / mcc_den, 4) if mcc_den > 0 else None
+
+    return {
+        "tp": tp,
+        "fp": fp,
+        "tn": tn,
+        "fn": fn,
+        "total": total,
+        "accuracy": accuracy,
+        "balanced_accuracy": balanced_accuracy,
+        "precision": precision,
+        "recall": recall,
+        "specificity": specificity,
+        "f1": f1,
+        "mcc": mcc,
+    }
 
 
 class BenchmarkEvaluationService:
@@ -145,10 +336,16 @@ class BenchmarkEvaluationService:
 
         delegate_total = 0
         delegate_matches = 0
+        delegate_y_true: list[bool] = []
+        delegate_y_pred: list[bool] = []
         rank_total = 0
         exact_rank_matches = 0
         within_one_rank_matches = 0
         absolute_errors: list[int] = []
+        rank_y_true: list[int] = []
+        rank_y_pred: list[int] = []
+        expected_rank_distribution: dict[str, int] = {str(i): 0 for i in range(5)}
+        predicted_rank_distribution: dict[str, int] = {str(i): 0 for i in range(5)}
         mismatches: list[BenchmarkMismatchRow] = []
         confusion_matrix: dict[str, dict[str, int]] = {str(i): {str(j): 0 for j in range(5)} for i in range(5)}
         split_raw: dict[str, dict[str, Any]] = {
@@ -177,14 +374,22 @@ class BenchmarkEvaluationService:
 
             if expected_delegate is not None and predicted_delegate is not None:
                 delegate_total += 1
+                delegate_y_true.append(expected_delegate)
+                delegate_y_pred.append(predicted_delegate)
                 if expected_delegate == predicted_delegate:
                     delegate_matches += 1
 
             rank_difference = None
             exact_match = False
             within_one = False
+            if expected_rank is not None:
+                expected_rank_distribution[str(expected_rank)] += 1
+            if predicted_rank is not None:
+                predicted_rank_distribution[str(predicted_rank)] += 1
             if expected_rank is not None and predicted_rank is not None:
                 rank_total += 1
+                rank_y_true.append(expected_rank)
+                rank_y_pred.append(predicted_rank)
                 rank_difference = predicted_rank - expected_rank
                 exact_match = rank_difference == 0
                 within_one = abs(rank_difference) <= 1
@@ -224,6 +429,13 @@ class BenchmarkEvaluationService:
         if dashboard.get("dashboard_type") == "workflow":
             source_alignment = "workflow_dashboard_summary_required_unverified"
 
+        rank_agreement = RankAgreementMetrics(
+            cohen_kappa=cohen_kappa_unweighted(rank_y_true, rank_y_pred),
+            quadratic_weighted_kappa=cohen_kappa_quadratic_weighted(rank_y_true, rank_y_pred, num_classes=5),
+            spearman_rho=spearman_rank_correlation(rank_y_true, rank_y_pred),
+        )
+        delegation_metrics = DelegationBinaryMetrics(**binary_delegation_metrics(delegate_y_true, delegate_y_pred))
+
         return BenchmarkComparisonSummary(
             benchmark_name="Professor CQ summary benchmark",
             benchmark_rows=len(benchmark_rows),
@@ -245,6 +457,10 @@ class BenchmarkEvaluationService:
             split_metrics=self._finalize_split_metrics(split_raw),
             confusion_matrix=confusion_matrix,
             mismatches=mismatches,
+            rank_agreement=rank_agreement,
+            delegation_metrics=delegation_metrics,
+            expected_rank_distribution=expected_rank_distribution,
+            predicted_rank_distribution=predicted_rank_distribution,
         )
 
 

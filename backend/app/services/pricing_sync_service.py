@@ -260,7 +260,7 @@ async def reconcile_openrouter_cost(
         return None
 
     # Retrieve OpenRouter key from settings or BYOK if not passed
-    token = api_key or getattr(settings, "OPENROUTER_API_KEY", None)
+    token = api_key or getattr(settings, "OPEN_ROUTER_API_KEY", None)
     if not token:
         return None
 

@@ -14,7 +14,7 @@ import {
   AlertTriangle, Upload, RefreshCw,
   DollarSign, BarChart2, ShieldAlert,
   Loader2, Layers, GitBranch, X, Search, SlidersHorizontal, Check, Eye, EyeOff,
-  Maximize2, Minimize2, FileText, ArrowRight
+  Maximize2, Minimize2, FileText, ArrowRight, FileJson, ChevronDown, ChevronUp
 } from "lucide-react";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { WorkflowTraceGraph } from "@/features/workflows/WorkflowTraceGraph";
@@ -22,6 +22,13 @@ import { workflowApi } from "@/lib/workflowApi";
 import { useAvailableModels } from "@/hooks/useAvailableModels";
 import type { WorkflowDefinition } from "@/types/workflow";
 import workflowStepsSvg from "@/assets/workflow-steps.svg";
+import { downloadCsv, downloadJson, sanitizeFilename } from "@/utils/download";
+import {
+  ModelCostOverviewChart,
+  ModelRankDistributionPanel,
+  type ModelCostItem,
+  type ModelRankSeries,
+} from "@/components/analytics/BenchmarkCharts";
 
 interface Campaign {
   id: string;
@@ -327,6 +334,10 @@ export function ModelEvaluationPage() {
   // Table Pagination State
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState<number | "all">(25);
+
+  // Collapsible Analytics Panel State
+  const [showAnalyticsPanel, setShowAnalyticsPanel] = useState(true);
+  const [selectedAnalyticsRankColumn, setSelectedAnalyticsRankColumn] = useState<string>("");
 
   const startResize = (e: React.MouseEvent, columnId: string) => {
     e.preventDefault();
@@ -1521,7 +1532,7 @@ export function ModelEvaluationPage() {
     });
   }, [parsedBenchmark, documents, campaign, workflowStrategies, benchmarkMappings, campaignModels]);
 
-  // Export spreadsheet matching standard benchmark requirement
+  // Export spreadsheet matching standard benchmark requirement (Blob-safe)
   const handleExportComparisonCSV = () => {
     if (!campaign || documents.length === 0) return;
 
@@ -1537,40 +1548,167 @@ export function ModelEvaluationPage() {
       ),
     ];
 
-    const csvRows = [
-      headers.join(","),
-      ...documents.map(doc => {
-        const rowValues = [
-          `"${doc.filename.replace(/"/g, '""')}"`,
-          ...schemaColumns.flatMap((col) =>
-            campaignModels.flatMap((model) => {
-              const modelRun = doc.coded_values?.[model] || {};
-              const modelVals = modelRun.values || {};
-              const value = modelVals[col.name] !== undefined ? modelVals[col.name] : "";
-              const reasoning = modelVals[`${col.name}_reasoning`] || "";
-              return [
-                `"${String(value).replace(/"/g, '""')}"`,
-                `"${String(reasoning).replace(/"/g, '""')}"`,
-                `"${modelRun.status || "pending"}"`,
-                `"${String(modelRun.error_message || "").replace(/"/g, '""')}"`,
-              ];
-            }),
-          ),
-        ];
-        return rowValues.join(",");
-      })
-    ];
+    const rows = documents.map((doc) => [
+      doc.filename,
+      ...schemaColumns.flatMap((col) =>
+        campaignModels.flatMap((model) => {
+          const modelRun = doc.coded_values?.[model] || {};
+          const modelVals = modelRun.values || {};
+          return [
+            modelVals[col.name] ?? "",
+            modelVals[`${col.name}_reasoning`] ?? "",
+            modelRun.status || "pending",
+            modelRun.error_message || "",
+          ];
+        }),
+      ),
+    ]);
 
-    const csvContent = "data:text/csv;charset=utf-8," + csvRows.join("\n");
-    const encodedUri = encodeURI(csvContent);
-    const link = window.document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `${campaign.name.toLowerCase().replace(/ /g, "_")}_evaluation_results.csv`);
-    window.document.body.appendChild(link);
-    link.click();
-    window.document.body.removeChild(link);
+    downloadCsv(
+      headers,
+      rows,
+      `${sanitizeFilename(campaign.name, "evaluation")}_evaluation_results.csv`,
+    );
     toast.success("Comparison CSV Downloaded!");
   };
+
+  // Export full replication-grade JSON bundle (workflow config + models + per-doc per-model runs)
+  const handleExportReplicationBundle = () => {
+    if (!campaign) return;
+    const bundle = {
+      exported_at: new Date().toISOString(),
+      schema_version: "1.0.0",
+      campaign_metadata: {
+        id: campaign.id,
+        name: campaign.name,
+        description: campaign.description,
+        dashboard_type: campaign.dashboard_type,
+        prompt: campaign.prompt,
+        schema: campaign.schema,
+        token_limit: campaign.token_limit,
+        workflow_id: campaign.workflow_id ?? null,
+        created_at: campaign.created_at,
+      },
+      workflow_definition_snapshot: linkedWorkflowDefinition ?? null,
+      models: campaignModels,
+      usage_stats: usageStats,
+      document_count: documents.length,
+      documents: documents.map((doc) => ({
+        document_id: doc.document_id,
+        filename: doc.filename,
+        file_size: doc.file_size,
+        status: doc.status,
+        error_type: doc.error_type ?? null,
+        error_message: doc.error_message ?? null,
+        model_runs: campaignModels.reduce<Record<string, unknown>>((acc, model) => {
+          const run = getModelRun(doc, model);
+          const vals = run.values || {};
+          const rationales = Object.entries(vals).reduce<Record<string, unknown>>((rAcc, [k, v]) => {
+            if (/rationale|reasoning|evidence/i.test(k)) {
+              rAcc[k] = v;
+            }
+            return rAcc;
+          }, {});
+          acc[model] = {
+            status: getModelRunStatus(doc, model),
+            values: vals,
+            rationales,
+            cost: run.cost ?? null,
+            input_tokens: run.input_tokens ?? null,
+            output_tokens: run.output_tokens ?? null,
+            error_type: run.error_type ?? null,
+            error_message: run.error_message ?? null,
+            timing: run.timing ?? null,
+            trace: run.trace ?? null,
+            context: run.context ?? null,
+          };
+          return acc;
+        }, {}),
+      })),
+    };
+    downloadJson(
+      bundle,
+      `${sanitizeFilename(campaign.name, "evaluation")}_replication_bundle.json`,
+    );
+    toast.success(`Exported replication bundle (${documents.length} files × ${campaignModels.length} models)`);
+  };
+
+  // Live analytics derived from multi-model evaluation rows
+  const analyticsRankColumns = useMemo(() => {
+    const rankCols = schemaColumns
+      .map((col) => col.name)
+      .filter((colName) => /discretion.*rank|\brank\b|_rank$/i.test(colName));
+    if (rankCols.length > 0) return rankCols;
+    return schemaColumns
+      .filter((col) => col.type === "number" || col.type === "integer")
+      .map((col) => col.name);
+  }, [schemaColumns]);
+
+  const activeAnalyticsRankColumn =
+    selectedAnalyticsRankColumn && analyticsRankColumns.includes(selectedAnalyticsRankColumn)
+      ? selectedAnalyticsRankColumn
+      : analyticsRankColumns.includes("discretion_rank")
+        ? "discretion_rank"
+        : analyticsRankColumns[0] || "";
+
+  const modelRankSeries = useMemo<ModelRankSeries[]>(() => {
+    if (!activeAnalyticsRankColumn) return [];
+    return campaignModels.map((model) => {
+      const counts: Record<string, number> = { "0": 0, "1": 0, "2": 0, "3": 0, "4": 0 };
+      let total = 0;
+      for (const doc of documents) {
+        const run = getModelRun(doc, model);
+        if (getModelRunStatus(doc, model) !== "completed") continue;
+        const parsed = numericValue(run.values?.[activeAnalyticsRankColumn]);
+        if (parsed !== null && Number.isInteger(parsed) && parsed >= 0 && parsed <= 4) {
+          counts[String(parsed)] += 1;
+          total += 1;
+        }
+      }
+      return { model, counts, total };
+    });
+  }, [campaignModels, documents, activeAnalyticsRankColumn]);
+
+  const modelCostItems = useMemo<ModelCostItem[]>(() => {
+    return campaignModels.map((model) => {
+      const stat = matchUsageStat(model, usageStats);
+      let completedRows = 0;
+      let failedRows = 0;
+      let runCostSum = 0;
+      let runInputSum = 0;
+      let runOutputSum = 0;
+      const runDurations: number[] = [];
+
+      for (const doc of documents) {
+        const run = getModelRun(doc, model);
+        const st = getModelRunStatus(doc, model);
+        if (st === "completed") completedRows += 1;
+        else if (st === "failed" || st === "suspended_limit") failedRows += 1;
+        runCostSum += Number(run.cost || 0);
+        runInputSum += Number(run.input_tokens || 0);
+        runOutputSum += Number(run.output_tokens || 0);
+        if (typeof run.timing?.total_run_ms === "number" && Number.isFinite(run.timing.total_run_ms)) {
+          runDurations.push(run.timing.total_run_ms);
+        }
+      }
+
+      const avgRunMs =
+        runDurations.length > 0
+          ? runDurations.reduce((a, b) => a + b, 0) / runDurations.length
+          : null;
+
+      return {
+        model,
+        cost: stat?.cost ?? runCostSum,
+        completedRows,
+        failedRows,
+        totalRows: documents.length,
+        inputTokens: stat?.input_tokens ?? runInputSum,
+        outputTokens: stat?.output_tokens ?? runOutputSum,
+        avgRunMs,
+      };
+    });
+  }, [campaignModels, documents, usageStats]);
 
   // Determine if limit is exceeded in any document model run
   const hasSuspendedLimit = documents.some(d => {
@@ -1675,6 +1813,16 @@ export function ModelEvaluationPage() {
                 )}
                 <Button variant="outline" size="sm" onClick={handleExportComparisonCSV} className="gap-1.5 text-xs text-primary border-primary/20 hover:bg-primary/5">
                   <BarChart2 size={13} /> Export CSV
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportReplicationBundle}
+                  disabled={documents.length === 0}
+                  className="gap-1.5 text-xs text-primary border-primary/20 hover:bg-primary/5"
+                  title="Download replication-grade JSON bundle with workflow config, models, values, rationales, costs, tokens, errors, and timings"
+                >
+                  <FileJson size={13} /> Replication Bundle (JSON)
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => setShowAddModelDialog(true)} className="gap-1.5 text-xs text-primary border-primary/20 hover:bg-primary/5">
                   <Plus size={13} /> Add Model
@@ -1961,6 +2109,43 @@ export function ModelEvaluationPage() {
                   );
                 })}
               </div>
+
+              {/* Collapsible Analytics & Rank Distributions */}
+              {campaignModels.length > 0 && documents.length > 0 && (
+                <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setShowAnalyticsPanel((prev) => !prev)}
+                    className="w-full flex items-center justify-between px-4 py-3 bg-muted/30 hover:bg-muted/50 transition-colors text-left"
+                  >
+                    <div className="flex items-center gap-2">
+                      <BarChart2 size={15} className="text-primary" />
+                      <span className="text-xs font-bold uppercase tracking-wide text-foreground">
+                        Analytics &amp; Rank Distributions
+                      </span>
+                      <span className="text-[10px] rounded-full border border-border bg-card px-2 py-0.5 font-semibold text-muted-foreground">
+                        {campaignModels.length} model{campaignModels.length === 1 ? "" : "s"} · {documents.length} file{documents.length === 1 ? "" : "s"}
+                      </span>
+                    </div>
+                    {showAnalyticsPanel ? (
+                      <ChevronUp size={15} className="text-muted-foreground" />
+                    ) : (
+                      <ChevronDown size={15} className="text-muted-foreground" />
+                    )}
+                  </button>
+                  {showAnalyticsPanel && (
+                    <div className="p-4 border-t border-border grid grid-cols-1 xl:grid-cols-2 gap-4 bg-background/40">
+                      <ModelRankDistributionPanel
+                        series={modelRankSeries}
+                        rankColumns={analyticsRankColumns}
+                        selectedRankColumn={activeAnalyticsRankColumn}
+                        onRankColumnChange={setSelectedAnalyticsRankColumn}
+                      />
+                      <ModelCostOverviewChart items={modelCostItems} />
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Grid Spreadsheet comparison table */}
               <div className="rounded-xl border border-border/40 bg-card shadow-sm w-full">

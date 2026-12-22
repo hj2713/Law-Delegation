@@ -1,98 +1,77 @@
-# Aim of Project: Law Delegation
+# Aim of Project: Law Delegation Platform
 
-This document defines the long-term purpose of the project. It should stay stable and strategic. Do not use this file as a daily issue log, prompt notebook, or temporary debugging record.
+This document defines the long-term purpose of the Law Delegation Platform. It should stay stable and strategic. Do not use this file as a daily issue log, prompt notebook, or temporary debugging record.
 
-For active work, decisions, and resolved issues, use the files in `Project-Tracking/`.
+For active work, decisions, and resolved issues, use the files in `docs/tracking/`.
 
 ---
 
 ## Vision
 
-Law Delegation is a local-first research platform for turning legislative and policy documents into structured social-science datasets.
+The Law Delegation Platform is a research workbench for turning legislative and policy documents into structured, auditable, and replicable social-science datasets.
 
-The product should help a policy researcher move from unstructured legal text to reviewable, exportable coding decisions. The system is not meant to be a generic chatbot over laws. Its core value is structured coding: fields, labels, rationales, review history, corrections, and exports that can support academic analysis.
+It helps policy researchers move from unstructured statutory text to reviewable, exportable coding decisions. The system is not meant to be a generic chatbot over laws. Its core value is structured, reproducible coding: versioned DAG workflows, explicit coding rubrics, model-generated rationales, statutory citations, benchmark calibration, human overrides, and exportable replication artifacts.
 
 ## Research Problem
 
-The project supports research on congressional delegation and agency discretion.
+The platform supports empirical research on congressional delegation and administrative discretion, grounded in Epstein & O'Halloran (1999), *Delegating Powers: A Law and Economics Approach to Politics, Regulation, and the Economy*.
 
-Researchers want to understand when Congress delegates authority to administrative actors, how much discretion those actors receive, and what statutory or procedural constraints shape that discretion.
+Researchers want to measure:
 
-Historically, these values were coded manually by researchers. The project aims to make that workflow faster, more inspectable, and easier to reproduce without hiding uncertainty or researcher judgment.
+1. **Whether Congress delegates authority** to administrative actors (`delegate_law`: binary `0` or `1`).
+2. **How much discretion those actors receive** (`discretion_rank`: ordinal `0–4` scale, where `0` is no delegated discretion and `1–4` measure minimal, bounded, substantial, and high discretion).
+3. **What statutory or procedural constraints** shape that discretion (reporting mandates, deadlines, formulas, consultations, hearings, judicial review, and scope limits).
+
+Historically, these values were coded manually by legal scholars. The platform makes that workflow faster, more inspectable, and easier to reproduce across multiple models without hiding uncertainty or replacing researcher judgment.
 
 ## Product Goal
 
-The main product is a campaign-based coding dashboard.
+The platform serves two complementary coding surfaces:
 
-A researcher should be able to:
+1. **Prompt Codebook Campaigns (`/campaigns/:id`)**: Rapid column-based LLM coding over uploaded or linked legislative documents with rationale inspection, manual overrides, critique-based re-evaluation, and CSV export.
+2. **Multi-Model Workflow Evaluations (`/evaluation/:id`)**: Reusable, versioned directed acyclic graph (DAG) evaluations comparing multiple LLMs side by side across standardized delegation and discretion strategies—including the **Cascade**, **M9 Multiclass**, and **B3 Binary Split** techniques—against benchmark datasets.
 
-1. Define a research codebook.
-2. Upload or link relevant documents.
-3. Run structured LLM coding against those documents.
-4. Inspect each value and rationale.
-5. Override or re-evaluate questionable outputs.
-6. Track prompt versions and coding history.
-7. Export a clean dataset for downstream analysis.
-
-The chat/RAG experience is useful, but it is secondary. The durable product value is the coding workflow and the dataset it produces.
-
-## Current Strategic Focus
-
-The project should progress in stages.
-
-The current stage is benchmark alignment for a single binary delegation field. The purpose of this stage is to recover and operationalize the professor's manual coding logic before expanding into more complex discretion and constraint variables.
-
-This is a research-calibration problem as much as an engineering problem. A plausible LLM rationale is not automatically correct, and a legacy manual label is not automatically self-explanatory. The system must make disagreements visible so researchers can decide whether the prompt, source text, benchmark, or codebook needs revision.
+Chat and retrieval exist to support exploration over workspace documents, but the coding dashboard and workflow evaluation engine are the core product.
 
 ## Operating Principles
 
-1. Keep benchmark experiments and exploratory experiments clearly separated.
-2. Do not mix document sources when comparing against a benchmark.
-3. Preserve traceability for every coded value: source text, prompt version, model, value, rationale, and review history.
-4. Prefer small, testable calibration steps over broad multi-variable prompting.
-5. Keep production coding logic separate from one-off prompt experiments.
-6. Treat professor feedback as research input that should be captured, tested, and converted into codebook rules.
-7. Keep the product understandable for non-technical policy researchers.
+1. **Separate benchmark experiments from exploratory runs.** Keep calibration/holdout splits and document source sets (summaries vs. full statutory text) explicit.
+2. **Do not silently mix document sources.** Comparing summary-coded runs against full-text benchmarks without labeling breaks validity.
+3. **Preserve full traceability for every coded value.** Record source document, immutable workflow version/revision, model identifier, prompt snapshot, intermediate node trace, rationale, and manual overrides.
+4. **Prevent runaway billing and silent credential leakage.** Require explicit encrypted BYOK API keys (personal or workspace-scoped), enforce campaign `token_limit` safety pauses, and disable silent server key fallback by default.
+5. **Make disagreements visible rather than smoothed over.** Surface exact match, ±1 accuracy, MAE, Cohen's/Quadratic Weighted Kappa, Spearman ρ, confusion matrices, and row-level mismatch rationales so researchers decide whether prompts, rubrics, sources, or labels need revision.
+6. **Keep workflow logic editable and versioned.** Researchers duplicate, edit, validate, and publish immutable workflow versions instead of mutating live production runs.
+7. **Keep the product understandable for non-technical policy researchers.**
 
 ## Intended Workflow
 
-The mature workflow should support:
-
-1. Campaign creation from a research prompt or codebook.
-2. Document ingestion and campaign linking.
-3. Structured coding for delegation and later discretion variables.
-4. Human review, override, and re-evaluation.
-5. Benchmark comparison when ground-truth labels exist.
-6. Export to CSV or spreadsheet formats.
-7. Auditability across prompt versions and model runs.
+1. Configure API keys in Settings (BYOK vault) and organize research projects in workspaces.
+2. Upload plain-text/structured legislative documents (or enable Docling for PDF/DOCX extraction) into the workspace Law Corpus.
+3. Choose or customize a coding workflow (such as the Standard Discretion Suite featuring Cascade, M9, and B3 strategies on the `0–4` rubric) or create a Prompt Codebook Campaign.
+4. Execute queued batch evaluations across one or more LLMs asynchronously via `workflow_jobs`.
+5. Inspect node-level DAG traces, citations, rationales, and live benchmark agreement metrics.
+6. Manually override or re-evaluate questionable outputs and preserve coding history.
+7. Export structured CSV datasets, replication bundles, and workflow JSON templates for peer-reviewed publication.
 
 ## Architecture Direction
 
-The project is local-first.
+The platform supports **cloud production deployment** (PostgreSQL / Supabase with `pgvector` and Row-Level Security) alongside a **local/offline SQLite mode** for air-gapped testing and local development.
 
-The current architecture should remain centered on:
+Core stack:
 
-1. React, TypeScript, Vite, and Tailwind on the frontend.
-2. FastAPI on the backend.
-3. SQLite for local persistence.
-4. Local filesystem storage for uploaded documents.
-5. Local authentication and workspace scoping.
-6. LLM providers such as Gemini, OpenAI, or OpenRouter for structured generation.
-7. Optional tracing and evaluation tooling where it helps debugging.
-
-Cloud services should not be introduced casually. If a future cloud dependency is added, it should solve a real product requirement and be documented as an architectural decision.
+1. **Frontend**: React, TypeScript, Vite, and Tailwind CSS.
+2. **Backend**: FastAPI with Pydantic schemas and an asynchronous `workflow_jobs` queue drained by background workers (`WorkflowDashboardService`).
+3. **Persistence & Storage**: PostgreSQL / Supabase (production) with SQLite fallback for local/test mode; local or Supabase Storage for uploaded documents.
+4. **Authentication & Isolation**: Google OAuth / Supabase Auth, JWT validation, and multi-tenant workspace scoping with Fernet-encrypted BYOK credential vaults.
+5. **LLM Providers**: Unified multi-model registry supporting OpenRouter, OpenAI, Google Gemini, and Anthropic.
+6. **Observability**: Optional LangSmith tracing and token/cost accounting reconciled against provider usage logs.
 
 ## Project Management Rule
 
-Stable project docs should answer:
+Stable project docs (`README.md`, `CITATION.cff`, `docs/AIM_OF_PROJECT.md`, `docs/FEATURES.md`) should explain:
 
-1. What are we building?
-2. Why are we building it?
-3. What stage are we in?
-4. What are the product principles?
-5. What should future agents preserve?
+1. What the platform is and why it exists.
+2. What capabilities and architecture it ships.
+3. What principles future contributors must preserve.
 
-They should not store short-lived facts like a specific failed run, one mismatched file, or one temporary prompt issue.
-
-Use `Project-Tracking/` for that work instead.
-
+Short-lived incidents, active runs, and calibration logs belong in `docs/tracking/` instead.

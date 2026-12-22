@@ -17,11 +17,21 @@ import { API_BASE_URL } from "@/constants";
 import { 
   ArrowLeft, RefreshCw, Download, MessageSquare, 
   Eye, AlertCircle, X, AlertTriangle,
-  CheckCircle, Loader2, Sparkles, Plus, BookOpen, Layers, Edit, Info, GitBranch, Trash2, Coins
+  CheckCircle, Loader2, Sparkles, Plus, BookOpen, Layers, Edit, Info, GitBranch, Trash2, Coins, FileJson
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ColumnDependencySelector } from "@/components/dashboard/ColumnDependencySelector";
 import { useAvailableModels } from "@/hooks/useAvailableModels";
+import { downloadCsv, downloadJson, sanitizeFilename } from "@/utils/download";
+import { workflowApi } from "@/lib/workflowApi";
+import {
+  ConfusionMatrixHeatmap,
+  DelegationConfusionCard,
+  RankDistributionChart,
+  StatisticalRigorBadges,
+  type DelegationBinaryMetrics,
+  type RankAgreementMetrics,
+} from "@/components/analytics/BenchmarkCharts";
 
 interface Campaign {
   id: string;
@@ -135,6 +145,10 @@ interface ProfessorBenchmarkSummary {
   split_metrics: Record<string, ProfessorBenchmarkSplitMetrics>;
   confusion_matrix: Record<string, Record<string, number>>;
   mismatches: ProfessorBenchmarkMismatch[];
+  rank_agreement?: RankAgreementMetrics | null;
+  delegation_metrics?: DelegationBinaryMetrics | null;
+  expected_rank_distribution?: Record<string, number> | null;
+  predicted_rank_distribution?: Record<string, number> | null;
 }
 
 function renderOutputs(outputs: Record<string, any>) {
@@ -482,6 +496,7 @@ export function DashboardDetailPage() {
   } | null>(null);
   const [professorBenchmark, setProfessorBenchmark] = useState<ProfessorBenchmarkSummary | null>(null);
   const [loadingProfessorBenchmark, setLoadingProfessorBenchmark] = useState(false);
+  const [exportingBundle, setExportingBundle] = useState(false);
   const benchmarkInputRef = useRef<HTMLInputElement>(null);
 
   // Intentional Hover Tooltip States
@@ -1554,9 +1569,9 @@ export function DashboardDetailPage() {
     }
   }, [showBenchmarkComparison, parsedBenchmark, benchmarkDocuments, docs, orderedColumns]);
 
-  // Export spreadsheet to CSV
+  // Export spreadsheet to CSV using Blob (preserves # and UTF-8 characters)
   const handleExportCSV = async () => {
-    if (!campaign || docs.length === 0) return;
+    if (!campaign || statusSummary.total === 0) return;
 
     const exportResponse = await fetch(`${API_BASE_URL}/api/dashboards/${id}/documents`, {
       headers: { Authorization: `Bearer ${jwt}` },
@@ -1567,36 +1582,134 @@ export function DashboardDetailPage() {
     }
     const exportDocs: CampaignDocument[] = await exportResponse.json();
 
-
-    // Headers
     const headers = ["Filename", "Status", ...campaign.schema.map((s) => s.name)];
-    
-    // Rows
-    const csvRows = [
-      headers.join(","),
-      ...exportDocs.map((d) => {
-        const rowData = [
-          `"${d.filename.replace(/"/g, '""')}"`,
-          d.status,
-          ...campaign.schema.map((s) => {
-            const val = d.coded_values[s.name];
-            if (val === undefined || val === null) return "";
-            return typeof val === "string" ? `"${val.replace(/"/g, '""')}"` : val;
-          }),
-        ];
-        return rowData.join(",");
-      }),
-    ];
+    const rows = exportDocs.map((d) => [
+      d.filename,
+      d.status,
+      ...campaign.schema.map((s) => d.coded_values?.[s.name] ?? ""),
+    ]);
 
-    const csvContent = "data:text/csv;charset=utf-8," + csvRows.join("\n");
-    const encodedUri = encodeURI(csvContent);
-    const link = window.document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `${campaign.name.toLowerCase().replace(/ /g, "_")}_results.csv`);
-    window.document.body.appendChild(link);
-    link.click();
-    window.document.body.removeChild(link);
+    downloadCsv(headers, rows, `${sanitizeFilename(campaign.name, "campaign")}_results.csv`);
     toast.success("CSV Downloaded");
+  };
+
+  // Export replication-grade JSON bundle (metadata + workflow snapshot + rows & traces)
+  const handleExportReplicationBundle = async () => {
+    if (!campaign || !id) return;
+    setExportingBundle(true);
+    try {
+      const exportResponse = await fetch(`${API_BASE_URL}/api/dashboards/${id}/documents`, {
+        headers: { Authorization: `Bearer ${jwt}` },
+      });
+      if (!exportResponse.ok) {
+        throw new Error("Could not load all campaign rows for replication bundle");
+      }
+      const exportDocs: CampaignDocument[] = await exportResponse.json();
+
+      let workflowDefinitionSnapshot: unknown = null;
+      if (campaign.workflow_id && jwt) {
+        try {
+          const wf = await workflowApi.get(campaign.workflow_id, jwt, dashboardWorkspaceId);
+          workflowDefinitionSnapshot = wf.definition ?? wf;
+        } catch {
+          workflowDefinitionSnapshot = {
+            unavailable: true,
+            workflow_id: campaign.workflow_id,
+          };
+        }
+      }
+
+      const bundle = {
+        exported_at: new Date().toISOString(),
+        schema_version: "1.0.0",
+        dashboard_metadata: {
+          id: campaign.id,
+          workspace_id: campaign.workspace_id,
+          name: campaign.name,
+          description: campaign.description,
+          dashboard_type: campaign.dashboard_type,
+          model: campaign.model,
+          prompt: campaign.prompt,
+          schema: campaign.schema,
+          workflow_id: campaign.workflow_id ?? null,
+          workflow_source: campaign.workflow_source ?? null,
+          workflow_version: campaign.workflow_version ?? null,
+          workflow_revision: campaign.workflow_revision ?? null,
+          usage_summary: usageStats,
+        },
+        workflow_definition_snapshot: workflowDefinitionSnapshot,
+        professor_benchmark_summary: professorBenchmark ?? null,
+        row_count: exportDocs.length,
+        rows_with_coded_values_and_traces: exportDocs.map((d) => ({
+          document_id: d.document_id,
+          filename: d.filename,
+          file_size: d.file_size,
+          status: d.status,
+          tags: d.tags,
+          coded_values: d.coded_values,
+          workflow_context: d.workflow_context ?? null,
+          workflow_trace: d.workflow_trace ?? null,
+          error_type: d.error_type ?? null,
+          error_message: d.error_message ?? null,
+        })),
+      };
+
+      downloadJson(bundle, `${sanitizeFilename(campaign.name, "campaign")}_replication_bundle.json`);
+      toast.success(`Exported replication bundle (${exportDocs.length} rows)`);
+    } catch (err) {
+      console.error(err);
+      toast.error(err instanceof Error ? err.message : "Failed to export replication bundle");
+    } finally {
+      setExportingBundle(false);
+    }
+  };
+
+  const handleExportBenchmarkCsv = () => {
+    if (!professorBenchmark || !campaign) return;
+    const headers = [
+      "Filename",
+      "Split",
+      "Expected Delegate Law",
+      "Predicted Delegate Law",
+      "Expected Discretion Rank",
+      "Predicted Discretion Rank",
+      "Rank Difference",
+      "Exact Match",
+      "Within One Rank",
+      "Likely Mismatch Reason",
+      "Model Rationale",
+    ];
+    const rows = professorBenchmark.mismatches.map((row) => [
+      row.filename,
+      row.split,
+      row.expected_delegate_law ?? "",
+      row.predicted_delegate_law ?? "",
+      row.expected_discretion_rank ?? "",
+      row.predicted_discretion_rank ?? "",
+      row.rank_difference ?? "",
+      row.exact_rank_match,
+      row.within_one_rank,
+      row.likely_mismatch_reason,
+      row.model_rationale ?? "",
+    ]);
+    downloadCsv(headers, rows, `${sanitizeFilename(campaign.name, "campaign")}_benchmark_mismatches.csv`);
+    toast.success("Benchmark mismatch report CSV downloaded");
+  };
+
+  const handleExportBenchmarkJson = () => {
+    if (!professorBenchmark || !campaign) return;
+    downloadJson(
+      {
+        exported_at: new Date().toISOString(),
+        schema_version: "1.0.0",
+        dashboard_id: campaign.id,
+        dashboard_name: campaign.name,
+        model: campaign.model,
+        benchmark: professorBenchmark,
+      },
+      `${sanitizeFilename(campaign.name, "campaign")}_benchmark_report.json`,
+    );
+    toast.success("Benchmark statistical report JSON downloaded");
   };
 
   // Progress Stats calculations
@@ -1710,6 +1823,17 @@ export function DashboardDetailPage() {
             <Button variant="outline" size="sm" onClick={handleExportCSV} disabled={total === 0} className="gap-1.5 text-xs">
               <Download size={14} /> Export CSV
             </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportReplicationBundle}
+              disabled={total === 0 || exportingBundle}
+              className="gap-1.5 text-xs"
+              title="Download full JSON replication bundle including metadata, workflow definition, coded values, and execution traces"
+            >
+              {exportingBundle ? <Loader2 size={14} className="animate-spin" /> : <FileJson size={14} />}
+              Replication Bundle (JSON)
+            </Button>
             <Button 
               variant={rightPanel === "chat" ? "secondary" : "outline"} 
               size="sm" 
@@ -1798,59 +1922,84 @@ export function DashboardDetailPage() {
           </div>
         )}
 
-        {professorBenchmark && (
-          <div className="border-b bg-amber-500/5 px-6 py-3">
+        {professorBenchmark && (() => {
+          const fallbackExpectedDist: Record<string, number> = { "0": 0, "1": 0, "2": 0, "3": 0, "4": 0 };
+          const fallbackPredictedDist: Record<string, number> = { "0": 0, "1": 0, "2": 0, "3": 0, "4": 0 };
+          for (let i = 0; i < 5; i++) {
+            for (let j = 0; j < 5; j++) {
+              const count = Number(professorBenchmark.confusion_matrix?.[String(i)]?.[String(j)] ?? 0);
+              fallbackExpectedDist[String(i)] += count;
+              fallbackPredictedDist[String(j)] += count;
+            }
+          }
+          const expectedDist = professorBenchmark.expected_rank_distribution ?? fallbackExpectedDist;
+          const predictedDist = professorBenchmark.predicted_rank_distribution ?? fallbackPredictedDist;
+          return (
+          <div className="border-b border-border bg-amber-500/5 px-4 sm:px-6 py-4 max-h-[65vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 mb-2">
-                  <Sparkles size={15} className="text-amber-500 fill-amber-500" />
-                  <h3 className="text-sm font-bold">Standard Benchmark Calibration</h3>
-                  <span className="text-[10px] rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
-                    {professorBenchmark.matched_rows}/{professorBenchmark.benchmark_rows} benchmark rows matched by filename
-                  </span>
+              <div className="min-w-0 flex-1 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Sparkles size={15} className="text-amber-500 fill-amber-500" />
+                    <h3 className="text-sm font-bold text-foreground">Standard Benchmark Calibration</h3>
+                    <span className="text-[10px] rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
+                      {professorBenchmark.matched_rows}/{professorBenchmark.benchmark_rows} matched by filename
+                    </span>
+                    <span className="text-[10px] rounded-full border border-border bg-card px-2 py-0.5 font-semibold text-muted-foreground">
+                      Delegation: {professorBenchmark.delegate_accuracy ?? "—"}% ({professorBenchmark.delegate_matches}/{professorBenchmark.delegate_total})
+                    </span>
+                    <span className="text-[10px] rounded-full border border-border bg-card px-2 py-0.5 font-semibold text-muted-foreground">
+                      {professorBenchmark.mismatches.length} mismatches
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Button variant="outline" size="sm" onClick={handleExportBenchmarkCsv} className="h-7 px-2.5 text-[11px] gap-1">
+                      <Download size={12} /> Mismatches CSV
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={handleExportBenchmarkJson} className="h-7 px-2.5 text-[11px] gap-1">
+                      <FileJson size={12} /> Report JSON
+                    </Button>
+                  </div>
                 </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed mb-3">
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
                   {professorBenchmark.source_warning}
                 </p>
 
-                <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 mb-3">
-                  <div className="rounded-lg border bg-card px-3 py-2">
-                    <div className="text-[10px] uppercase font-bold text-muted-foreground">Exact rank</div>
-                    <div className="text-lg font-black">{professorBenchmark.exact_rank_accuracy ?? "—"}%</div>
-                    <div className="text-[10px] text-muted-foreground">{professorBenchmark.exact_rank_matches}/{professorBenchmark.rank_total}</div>
-                  </div>
-                  <div className="rounded-lg border bg-card px-3 py-2">
-                    <div className="text-[10px] uppercase font-bold text-muted-foreground">Within ±1</div>
-                    <div className="text-lg font-black">{professorBenchmark.within_one_rank_accuracy ?? "—"}%</div>
-                    <div className="text-[10px] text-muted-foreground">{professorBenchmark.within_one_rank_matches}/{professorBenchmark.rank_total}</div>
-                  </div>
-                  <div className="rounded-lg border bg-card px-3 py-2">
-                    <div className="text-[10px] uppercase font-bold text-muted-foreground">Mean abs error</div>
-                    <div className="text-lg font-black">{professorBenchmark.mean_absolute_error ?? "—"}</div>
-                    <div className="text-[10px] text-muted-foreground">Ordinal rank distance</div>
-                  </div>
-                  <div className="rounded-lg border bg-card px-3 py-2">
-                    <div className="text-[10px] uppercase font-bold text-muted-foreground">Delegation</div>
-                    <div className="text-lg font-black">{professorBenchmark.delegate_accuracy ?? "—"}%</div>
-                    <div className="text-[10px] text-muted-foreground">{professorBenchmark.delegate_matches}/{professorBenchmark.delegate_total}</div>
-                  </div>
-                  <div className="rounded-lg border bg-card px-3 py-2">
-                    <div className="text-[10px] uppercase font-bold text-muted-foreground">Mismatches</div>
-                    <div className="text-lg font-black">{professorBenchmark.mismatches.length}</div>
-                    <div className="text-[10px] text-muted-foreground">Rows needing review</div>
-                  </div>
+                <StatisticalRigorBadges
+                  rankAgreement={professorBenchmark.rank_agreement}
+                  meanAbsoluteError={professorBenchmark.mean_absolute_error}
+                  exactRankAccuracy={professorBenchmark.exact_rank_accuracy}
+                  exactRankMatches={professorBenchmark.exact_rank_matches}
+                  withinOneAccuracy={professorBenchmark.within_one_rank_accuracy}
+                  withinOneMatches={professorBenchmark.within_one_rank_matches}
+                  rankTotal={professorBenchmark.rank_total}
+                />
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                  <ConfusionMatrixHeatmap matrix={professorBenchmark.confusion_matrix} />
+                  <RankDistributionChart
+                    expectedDistribution={expectedDist}
+                    predictedDistribution={predictedDist}
+                  />
+                  {professorBenchmark.delegation_metrics ? (
+                    <DelegationConfusionCard metrics={professorBenchmark.delegation_metrics} />
+                  ) : (
+                    <div className="rounded-lg border border-border bg-card p-3.5 flex flex-col justify-center items-center text-center text-xs text-muted-foreground">
+                      Binary delegation matrix unavailable for this response. Re-run benchmark after backend restart.
+                    </div>
+                  )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {(["calibration", "holdout"] as const).map((splitName) => {
                     const split = professorBenchmark.split_metrics?.[splitName];
                     return (
-                      <div key={splitName} className="rounded-lg border bg-card px-3 py-2">
+                      <div key={splitName} className="rounded-lg border border-border bg-card px-3 py-2">
                         <div className="flex items-center justify-between mb-1">
                           <div className="text-[10px] uppercase font-bold text-muted-foreground">{splitName} split</div>
                           <span className="text-[10px] text-muted-foreground">{split?.matched_rows ?? 0} matched rows</span>
                         </div>
-                        <div className="flex gap-4 text-xs">
+                        <div className="flex flex-wrap gap-4 text-xs text-foreground">
                           <span><strong>{split?.exact_rank_accuracy ?? "—"}%</strong> exact</span>
                           <span><strong>{split?.within_one_rank_accuracy ?? "—"}%</strong> within ±1</span>
                           <span><strong>{split?.mean_absolute_error ?? "—"}</strong> MAE</span>
@@ -1861,7 +2010,7 @@ export function DashboardDetailPage() {
                 </div>
 
                 {professorBenchmark.mismatches.length > 0 && (
-                  <div className="max-h-56 overflow-auto rounded-lg border bg-card">
+                  <div className="max-h-56 overflow-auto rounded-lg border border-border bg-card">
                     <table className="w-full text-left text-[11px]">
                       <thead className="sticky top-0 bg-muted text-muted-foreground uppercase tracking-wide">
                         <tr>
@@ -1874,14 +2023,14 @@ export function DashboardDetailPage() {
                           <th className="px-3 py-2">Trace</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y">
+                      <tbody className="divide-y divide-border">
                         {professorBenchmark.mismatches.map((row) => (
                           <tr key={row.document_id} className="hover:bg-muted/40">
                             <td className="px-3 py-2 font-semibold max-w-[260px] truncate" title={row.filename}>{row.filename.split("/").pop()}</td>
                             <td className="px-3 py-2">
                               <span className={cn(
                                 "rounded-full px-2 py-0.5 font-semibold",
-                                row.split === "holdout" ? "bg-blue-500/10 text-blue-600" : "bg-emerald-500/10 text-emerald-600"
+                                row.split === "holdout" ? "bg-blue-500/10 text-blue-600 dark:text-blue-400" : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                               )}>
                                 {row.split}
                               </span>
@@ -1892,7 +2041,7 @@ export function DashboardDetailPage() {
                             <td className="px-3 py-2 font-mono">
                               D:{String(row.predicted_delegate_law)} · R:{row.predicted_discretion_rank ?? "—"}
                             </td>
-                            <td className={cn("px-3 py-2 font-bold", row.within_one_rank ? "text-amber-600" : "text-rose-600")}>
+                            <td className={cn("px-3 py-2 font-bold", row.within_one_rank ? "text-amber-600 dark:text-amber-400" : "text-rose-600 dark:text-rose-400")}>
                               {row.rank_difference === null ? "—" : row.rank_difference > 0 ? `+${row.rank_difference}` : row.rank_difference}
                             </td>
                             <td className="px-3 py-2">
@@ -1920,14 +2069,15 @@ export function DashboardDetailPage() {
               </div>
               <button
                 onClick={() => setProfessorBenchmark(null)}
-                className="rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground shrink-0"
                 title="Close professor benchmark panel"
               >
                 <X size={15} />
               </button>
             </div>
           </div>
-        )}
+          );
+        })()}
 
 
         {/* Middle Work Area */}

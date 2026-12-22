@@ -1,10 +1,15 @@
 cff-version: 1.2.0
 message: "If you use this software or methodology in your research, please cite it as below."
 authors:
-  - name: "Legal Text Workflow Studio Team"
-title: "Legal Text Workflow Studio: A Replicable Theory-Guided LLM Workflow for Measuring Legal Delegation and Administrative Discretion"
+  - family-names: "Jhawar"
+    given-names: "Himanshu"
+    affiliation: "Columbia University SIPA"
+  - family-names: "O'Halloran"
+    given-names: "Sharyn"
+    affiliation: "Columbia University SIPA"
+title: "Law Delegation Platform: Theory-Guided LLM Workflow Studio for Measuring Legislative Delegation and Discretion"
 date-released: 2026-08-13
-url: "https://github.com/hj2713/SIPA_Summer_26_Student_Assistanceship"
-repository-code: "https://github.com/hj2713/SIPA_Summer_26_Student_Assistanceship"
+url: "https://github.com/hj2713/Law-Delegation"
+repository-code: "https://github.com/hj2713/Law-Delegation"
 type: software
 license: MIT

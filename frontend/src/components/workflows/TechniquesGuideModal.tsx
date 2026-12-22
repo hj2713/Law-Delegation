@@ -55,21 +55,21 @@ export function TechniquesGuideModal({
       bgColor: "bg-primary/10",
       borderColor: "border-primary/30",
       accentBg: "bg-primary text-primary-foreground",
-      outputField: "cascade_discretion_rank (1–5)",
+      outputField: "cascade_discretion_rank (0–4)",
       philosophy:
-        "Rather than guessing a 1–5 number in a single prompt, Cascade evaluates discretion hierarchically through sequential drop-out gates, mirroring how legal researchers apply doctrine.",
+        "Rather than guessing a 0–4 number in a single prompt, Cascade evaluates discretion hierarchically through sequential drop-out gates (after Stage 1 locks non-delegating statutes at Rank 0), mirroring how legal researchers apply doctrine.",
       dagFlow: [
         {
           node: "Stage 2 Minimal Screen",
-          desc: "Tests if the statute exceeds Rank 1 (No/Minimal Discretion). If it fails, execution drops out and locks Rank 1.",
+          desc: "Tests if the statute exceeds Rank 1 (Minimal Discretion). If it fails, execution drops out and locks Rank 1.",
         },
         {
           node: "Stage 3 Bounded Screen",
-          desc: "Tests if the statute exceeds Rank 2 (Constrained Discretion). If it fails, execution drops out and locks Rank 2.",
+          desc: "Tests if the statute exceeds Rank 2 (Bounded Discretion). If it fails, execution drops out and locks Rank 2.",
         },
         {
           node: "Stage 4 Substantial Screen",
-          desc: "Evaluates whether statutory authority reaches Rank 3 (Moderate) or advances to Rank 4/5 (Broad/Plenary).",
+          desc: "Evaluates whether statutory authority stays at Rank 3 (Substantial) or advances to Rank 4 (High Discretion).",
         },
         {
           node: "Boundary Calibration",
@@ -78,7 +78,7 @@ export function TechniquesGuideModal({
       ],
       strengthTitle: "Why Use Cascade?",
       strengthDesc:
-        "Eliminates the tendency of LLMs to assign inflated middle-of-the-road scores (e.g. defaulting to 3). If a statute fails a lower threshold, it cannot artificially jump to higher ranks.",
+        "Eliminates the tendency of LLMs to assign inflated middle-of-the-road scores. If a statute fails a lower threshold, it cannot artificially jump to higher ranks.",
       bestFor: "Conservative, highly verifiable statutory constraint auditing.",
     },
     {
@@ -91,17 +91,17 @@ export function TechniquesGuideModal({
       bgColor: "bg-amber-500/10",
       borderColor: "border-amber-500/30",
       accentBg: "bg-amber-600 text-white",
-      outputField: "m9_discretion_rank (1–5)",
+      outputField: "m9_discretion_rank (0–4)",
       philosophy:
-        "Evaluates the statute as an integrated whole, weighting affirmative regulatory powers against procedural constraints across the complete 1–5 spectrum simultaneously.",
+        "Evaluates the statute as an integrated whole, weighting affirmative regulatory powers against procedural constraints across the full 0–4 spectrum simultaneously.",
       dagFlow: [
         {
           node: "M9 Rank Discipline Prep",
-          desc: "Synthesizes statutory evidence, isolating explicit regulatory delegations from procedural handcuffs.",
+          desc: "Synthesizes statutory evidence, isolating explicit regulatory delegations from procedural constraints.",
         },
         {
           node: "Full-Spectrum Multiclass Ranker",
-          desc: "Prompts the LLM with all 5 discrete rubric rank definitions and reference anchor statutes simultaneously.",
+          desc: "Prompts the LLM with the formal 0–4 rubric rank definitions and boundary rules simultaneously.",
         },
         {
           node: "M9 Boundary Review",
@@ -127,13 +127,13 @@ export function TechniquesGuideModal({
       bgColor: "bg-emerald-500/10",
       borderColor: "border-emerald-500/30",
       accentBg: "bg-emerald-600 text-white",
-      outputField: "b3_discretion_rank (1–5)",
+      outputField: "b3_discretion_rank (0–4)",
       philosophy:
-        "Partitions the problem at administrative law's most critical juncture: the divide between Rule-Bound Administration (Ranks 1–2) and Agency-Discretion Administration (Ranks 3–5).",
+        "Partitions delegated statutes at administrative law's most critical juncture: the divide between Bounded Administration (Ranks 1–2) and Substantial/High Discretion (Ranks 3–4). Non-delegating statutes are locked at Rank 0.",
       dagFlow: [
         {
           node: "Coarse Band Screen",
-          desc: "Determines whether the statute belongs to the Bounded Band [1, 2] or the Agency Discretion Band [3, 4, 5].",
+          desc: "Determines whether the statute belongs to the Lower Band [1, 2] or the Upper Discretion Band [3, 4].",
         },
         {
           node: "Conditional Band Router",
@@ -141,7 +141,7 @@ export function TechniquesGuideModal({
         },
         {
           node: "Specialized Band Classifier",
-          desc: "Low-band path tests Rank 1 vs 2; High-band path tests Rank 3 vs 4 vs 5 using targeted sub-rubrics.",
+          desc: "Low-band path tests Rank 1 vs 2; High-band path tests Rank 3 vs 4 using targeted sub-rubrics.",
         },
         {
           node: "B3 Boundary Review & Finalizer",
@@ -150,7 +150,7 @@ export function TechniquesGuideModal({
       ],
       strengthTitle: "Why Use B3 Binary Split?",
       strengthDesc:
-        "Reduces cognitive load on the LLM by transforming a 5-class puzzle into two sequential, high-accuracy binary and ternary decisions.",
+        "Reduces cognitive load on the LLM by transforming a 4-rank delegated classification into two sequential, focused binary decisions.",
       bestFor: "Sharp resolution between ministerial compliance and substantive administrative discretion.",
     },
   ];
@@ -307,7 +307,7 @@ export function TechniquesGuideModal({
           <div className="p-3 rounded-xl border border-border/60 bg-background text-[11px] text-muted-foreground flex items-center gap-2.5">
             <Zap className="h-4 w-4 text-accent shrink-0" />
             <span>
-              <strong>Cross-Technique Triangulation:</strong> When all 3 techniques produce identical ranks, empirical confidence increases to 99%, confirming the score is not an artifact of prompt framing.
+              <strong>Cross-Technique Triangulation:</strong> When all 3 techniques produce identical ranks, it strengthens robustness against prompt-framing variance; disagreements highlight borderline statutes for human inspection.
             </span>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { WorkspaceNavigation } from "@/components/workspace/WorkspaceNavigation";
 import { Card } from "@/components/ui/card";
@@ -19,6 +20,8 @@ import {
   Play,
   Trash2,
   ExternalLink,
+  BookOpen,
+  ArrowRight,
 } from "lucide-react";
 import { API_BASE_URL } from "@/constants";
 import { useAuthContext } from "@/context/AuthContext";
@@ -393,6 +396,27 @@ export function SettingsPage() {
         <HeaderBar title="Settings" description="Manage provider keys, model usage, and workspace access." />
 
         <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8">
+          <Link
+            to="/docs"
+            className="group flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-4 transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <div className="flex items-start gap-3.5 min-w-0">
+              <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60 text-foreground">
+                <BookOpen aria-hidden="true" className="size-4" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold text-foreground">Platform Guide &amp; Documentation</h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  Quick start, 0–4 discretion rubric, API key setup, workflow editing, exports, and troubleshooting.
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-primary">
+              Open handbook
+              <ArrowRight aria-hidden="true" className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+
           <section aria-labelledby="settings-keys" className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-5">
             <div>
               <h2 id="settings-keys" className="text-lg font-semibold">Provider keys</h2>

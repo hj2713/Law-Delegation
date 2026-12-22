@@ -380,7 +380,6 @@ export function DashboardListPage() {
           </header>
 
           <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <Link to="/docs?tab=rubric" className="rounded-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2">Rubric guide</Link>
             <button type="button" onClick={() => setIsTourOpen(true)} className="rounded-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2">Take a tour</button>
           </div>
 
@@ -409,7 +408,6 @@ export function DashboardListPage() {
               <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
                 {filterTab === "workflow" ? "Create an evaluation to compare a workflow across models." : "Create a campaign to extract structured data from statutes."}
               </p>
-              <Link to="/docs?tab=quickstart" className="mt-4 inline-block text-sm text-primary underline underline-offset-4">Read the setup guide</Link>
             </div>
           ) : (
             <ul aria-label="Campaigns" className="space-y-1 py-3">

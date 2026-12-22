@@ -340,7 +340,6 @@ export function WorkflowLibraryPage() {
               <Plus aria-hidden="true" className="size-4" /> New workflow
             </Button>
             <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              <button type="button" className="underline-offset-4 hover:text-foreground hover:underline" onClick={() => navigate("/docs?tab=pipeline")}>Pipeline guide</button>
               <button type="button" className="underline-offset-4 hover:text-foreground hover:underline" onClick={() => setShowShareModal(true)}>Share workspace</button>
               <button type="button" className="underline-offset-4 hover:text-foreground hover:underline" onClick={() => setShowImport(true)}>Import JSON</button>
             </div>

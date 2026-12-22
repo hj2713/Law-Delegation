@@ -161,7 +161,7 @@ export function TwoStagePipelineStepper() {
               </div>
               <p className="text-[11px] text-muted-foreground leading-relaxed">
                 {isDelegating
-                  ? "Stage 1 identified regulatory authority (delegate_law = 1). The Gate confirmed delegation and routed the text to Stage 2, which evaluated procedural constraints and assigned Rank 4 (Broad Discretion)."
+                  ? "Stage 1 identified regulatory authority (delegate_law = 1). The Gate confirmed delegation and routed the text to Stage 2, which evaluated procedural constraints and assigned Rank 4 (High Discretion)."
                   : "Stage 1 found no administrative delegation (delegate_law = 0). The Gate immediately set discretion_rank = 0 without calling Stage 2, preventing hallucinated scores on ceremonial legislation."}
               </p>
             </div>
@@ -312,7 +312,7 @@ export function TwoStagePipelineStepper() {
               </div>
               <p className="text-[11px] text-muted-foreground leading-snug">
                 {isDelegating
-                  ? "Scale 1–5: Evaluate procedural constraints vs administrative leeway."
+                  ? "Scale 1–4: Evaluate procedural constraints vs administrative leeway."
                   : "Bypassed by Gate. No LLM invoked (saved 100% of Stage 2 cost)."}
               </p>
             </div>
@@ -327,7 +327,7 @@ export function TwoStagePipelineStepper() {
                     : "bg-muted text-muted-foreground border-border/60"
                 }`}
               >
-                {isDelegating ? "Score: 4 / 5 (Broad)" : "= 0 (Auto-Locked)"}
+                {isDelegating ? "Score: 3 / 4 (Substantial)" : "= 0 (Auto-Locked)"}
               </div>
             </div>
           </div>
@@ -356,9 +356,9 @@ export function TwoStagePipelineStepper() {
 
             {/* Stacked footer */}
             <div className="pt-2.5 border-t border-border/50 mt-3 space-y-1">
-              <div className="text-[10px] text-muted-foreground font-medium">Inter-Model Agreement</div>
-              <div className="w-full text-center py-1 px-2 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold font-mono border border-emerald-500/30">
-                κ = 0.94 (Near-Perfect)
+              <div className="text-[10px] text-muted-foreground font-medium">Benchmark Agreement</div>
+              <div className="w-full text-center py-1 px-2 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/30">
+                QWK &amp; Spearman ρ (live)
               </div>
             </div>
           </div>
@@ -523,28 +523,28 @@ export function TwoStagePipelineStepper() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sliders className="h-4 w-4 text-primary" />
-                <h4 className="text-sm font-bold text-foreground">Stage 2: Discretion Rank Classification (1–5)</h4>
+                <h4 className="text-sm font-bold text-foreground">Stage 2: Discretion Rank Classification (0–4 Scale)</h4>
               </div>
               <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-border bg-muted">
-                Scale: 0 to 5
+                Scale: 0 to 4
               </span>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              When delegation is present, Stage 2 evaluates the extent of procedural constraints (reporting requirements, mandatory consultations, strict timetables, public hearings) versus substantive authority.
+              When delegation is present, Stage 2 evaluates the extent of procedural constraints (criteria, formulas, deadlines, reporting duties, consultations, hearings) versus substantive policy-shaping authority. Rank 0 is reserved for non-delegating statutes short-circuited by the Gate.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 pt-1 text-xs">
               {[
-                { r: 1, name: "Highly Constrained", desc: "Rigid statutory bounds, strict deadlines, mandatory consultations." },
-                { r: 2, name: "Constrained", desc: "Narrow parameters; agency must follow detailed procedural rules." },
-                { r: 3, name: "Moderate", desc: "Standard APA safeguards with substantive rulemaking power." },
-                { r: 4, name: "Broad Discretion", desc: "Open-ended statutory goals; agency determines standards & timelines." },
-                { r: 5, name: "Plenary / Sweeping", desc: "Power granted 'as deemed necessary and appropriate' by agency." },
+                { r: 0, name: "No Delegation", desc: "Auto-locked by Gate when delegate_law = 0; no meaningful agency authority." },
+                { r: 1, name: "Minimal", desc: "Narrow, ministerial, reporting, or mechanical implementation role." },
+                { r: 2, name: "Bounded", desc: "Real authority constrained by statutory criteria, formulas, or oversight." },
+                { r: 3, name: "Substantial", desc: "Meaningful policy choice within a defined statutory program." },
+                { r: 4, name: "High Discretion", desc: "Broad, durable, policy-shaping authority with few constraints." },
               ].map((item) => (
                 <div
                   key={item.r}
                   className={`p-2.5 rounded-lg border flex flex-col justify-between ${
-                    item.r === 4
+                    item.r === 3
                       ? "border-primary bg-primary/10 ring-1 ring-primary/40"
                       : "border-border/60 bg-muted/20"
                   }`}
@@ -552,9 +552,9 @@ export function TwoStagePipelineStepper() {
                   <div>
                     <div className="flex items-center justify-between">
                       <span className="font-bold font-mono text-primary text-xs">Rank {item.r}</span>
-                      {item.r === 4 && (
+                      {item.r === 3 && (
                         <span className="text-[9px] font-bold px-1 rounded bg-primary text-primary-foreground">
-                          CAA Score
+                          Example
                         </span>
                       )}
                     </div>
@@ -580,7 +580,7 @@ export function TwoStagePipelineStepper() {
               </span>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Every evaluated provision produces an immutable JSON record containing the discrete codes, verbatim statutory excerpt citations, and multi-model consensus scores (Cohen's Kappa &amp; Fleiss' Kappa).
+              Every evaluated provision produces an auditable JSON record containing the discrete codes (`0–4` scale), verbatim statutory excerpt citations, and per-node execution trace. Agreement metrics (QWK, Spearman ρ, exact/±1, MAE) are computed live from benchmark evaluations.
             </p>
 
             <div className="p-3.5 rounded-lg bg-muted/40 border border-border/60 font-mono text-[11px] text-foreground space-y-1">
@@ -588,12 +588,12 @@ export function TwoStagePipelineStepper() {
               <div className="pl-4"><span className="text-primary">"document_id"</span>: <span className="text-foreground">"{isDelegating ? "CAA-1970-SEC-111" : "PL-100-24"}"</span>,</div>
               <div className="pl-4"><span className="text-primary">"statute_title"</span>: <span className="text-muted-foreground">"{isDelegating ? "Clean Air Act § 111" : "Commemorative Medal Act"}"</span>,</div>
               <div className="pl-4"><span className="text-primary">"delegate_law"</span>: <span className="text-emerald-600 dark:text-emerald-400 font-bold">{isDelegating ? 1 : 0}</span>,</div>
-              <div className="pl-4"><span className="text-primary">"discretion_rank"</span>: <span className="text-emerald-600 dark:text-emerald-400 font-bold">{isDelegating ? 4 : 0}</span>,</div>
+              <div className="pl-4"><span className="text-primary">"discretion_rank"</span>: <span className="text-emerald-600 dark:text-emerald-400 font-bold">{isDelegating ? 3 : 0}</span>,</div>
               <div className="pl-4"><span className="text-primary">"stage2_invoked"</span>: <span className="text-foreground font-bold">{isDelegating ? "true" : "false (Short-Circuited)"}</span>,</div>
               <div className="pl-4"><span className="text-primary">"tokens_consumed"</span>: <span className="text-foreground">{isDelegating ? "1420" : "410"}</span>,</div>
               <div className="pl-4"><span className="text-primary">"actors"</span>: <span className="text-foreground">{isDelegating ? '["Administrator", "EPA"]' : '[]'}</span>,</div>
               <div className="pl-4"><span className="text-primary">"statutory_citation"</span>: <span className="text-muted-foreground">{isDelegating ? '"§ 111(b)(1)(B) The Administrator shall establish standards..."' : '"PL 100-24 § 1 A commemorative medal be struck..."'}</span>,</div>
-              <div className="pl-4"><span className="text-primary">"inter_model_consensus"</span>: <span className="text-foreground">&#123; <span className="text-primary">"gpt4o"</span>: {isDelegating ? 4 : 0}, <span className="text-primary">"claude"</span>: {isDelegating ? 4 : 0}, <span className="text-primary">"gemini"</span>: {isDelegating ? 4 : 0} &#125;</span></div>
+              <div className="pl-4"><span className="text-primary">"inter_model_comparison"</span>: <span className="text-foreground">&#123; <span className="text-primary">"gpt4o"</span>: {isDelegating ? 3 : 0}, <span className="text-primary">"claude"</span>: {isDelegating ? 3 : 0}, <span className="text-primary">"gemini"</span>: {isDelegating ? 3 : 0} &#125;</span></div>
               <div>&#125;</div>
             </div>
           </div>

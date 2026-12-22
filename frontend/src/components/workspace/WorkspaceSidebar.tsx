@@ -13,7 +13,6 @@ import {
   ChevronDown,
   Scale,
   Sparkles,
-  BookOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -117,10 +116,6 @@ export function WorkspaceSidebar({ history, onNavigate }: { history?: ReactNode;
 
       <div className="mt-auto shrink-0 px-3 pt-5 pb-3">
         <nav aria-label="Resources and settings" className="space-y-1">
-          <Link to="/docs" onClick={onNavigate} aria-current={pathname === "/docs" ? "page" : undefined}
-            className={cn(navLink, pathname === "/docs" ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground hover:bg-sidebar-accent" : "text-muted-foreground hover:text-foreground")}>
-            <BookOpen aria-hidden="true" className="size-4" /> Documentation
-          </Link>
           <Link to="/settings" onClick={onNavigate} aria-current={pathname === "/settings" ? "page" : undefined}
             className={cn(navLink, pathname === "/settings" ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground hover:bg-sidebar-accent" : "text-muted-foreground hover:text-foreground")}>
             <CreditCard aria-hidden="true" className="size-4" /> Settings
@@ -229,10 +224,10 @@ export function WorkspaceSidebar({ history, onNavigate }: { history?: ReactNode;
                   <div className="p-4 rounded-xl border-2 border-accent/40 bg-accent/10 space-y-1.5">
                     <div className="font-mono font-bold text-accent-foreground text-xs flex items-center justify-between">
                       <span>discretion_rank</span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent/20">Scale 0 to 5</span>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent/20">Scale 0 to 4</span>
                     </div>
                     <p className="text-[11px] text-muted-foreground leading-relaxed">
-                      Rank 0: No delegation. Rank 1–2: Strict procedural constraints & required hearings. Rank 4–5: Broad administrative leeway.
+                      Rank 0: No delegation. Rank 1–2: Minimal or bounded authority. Rank 3–4: Substantial or high policy-shaping discretion.
                     </p>
                   </div>
                 </div>
@@ -260,7 +255,7 @@ export function WorkspaceSidebar({ history, onNavigate }: { history?: ReactNode;
                       ├─ If <code>delegate_law == 0</code> → Deterministic Node: Set <code>discretion_rank = 0</code> (0 LLM cost)
                     </div>
                     <div className="pl-4 border-l-2 border-accent/40 text-foreground">
-                      └─ If <code>delegate_law == 1</code> → Node 2: Discretion Classifier (1–5 scale based on constraint rubrics)
+                      └─ If <code>delegate_law == 1</code> → Node 2: Discretion Classifier (1–4 scale based on constraint rubrics)
                     </div>
                   </div>
                   <div className="text-accent font-bold pt-1">2. Published Table: Exact Columns + Full Audit Drawer</div>
