@@ -1,5 +1,7 @@
 # Law Delegation Platform
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25546340.svg)](https://doi.org/10.5281/zenodo.25546340)
+
 The **Law Delegation Platform** is a research workbench for structured legislative coding, multi-model LLM evaluation, and reproducible administrative discretion measurement—grounded in Epstein & O'Halloran (1999), *Delegating Powers: A Law and Economics Approach to Politics, Regulation, and the Economy*.
 
 Rather than functioning as a generic legal chatbot, the platform provides an auditable pipeline where policy researchers upload statutory texts, run versioned Directed Acyclic Graph (DAG) workflows across multiple LLMs, inspect node-level reasoning and statutory citations, benchmark predictions against ground-truth labels on the **`0–4` discretion scale**, and export clean datasets for peer-reviewed analysis.
@@ -199,7 +201,7 @@ npm run build
 ### Software Platform (2026)
 
 **APA 7th Edition:**
-> Jhawar, H., & O'Halloran, S. (2026). *Law Delegation Platform: Theory-Guided LLM Workflow Studio for Measuring Legislative Delegation and Discretion* [Computer software]. Columbia University SIPA. https://github.com/hj2713/Law-Delegation
+> Jhawar, H., & O'Halloran, S. (2026). *Law Delegation Platform: Theory-Guided LLM Workflow Studio for Measuring Legislative Delegation and Discretion* [Computer software]. Zenodo / Columbia University SIPA. https://doi.org/10.5281/zenodo.25546340
 
 **BibTeX:**
 ```bibtex
@@ -207,8 +209,9 @@ npm run build
   author    = {Jhawar, Himanshu and O'Halloran, Sharyn},
   title     = {Law Delegation Platform: Theory-Guided LLM Workflow Studio for Measuring Legislative Delegation and Discretion},
   year      = {2026},
-  publisher = {Columbia University SIPA},
-  url       = {https://github.com/hj2713/Law-Delegation}
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25546340},
+  url       = {https://doi.org/10.5281/zenodo.25546340}
 }
 ```
 

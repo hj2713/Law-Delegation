@@ -8,7 +8,8 @@ authors:
     given-names: "Sharyn"
     affiliation: "Columbia University SIPA"
 title: "Law Delegation Platform: Theory-Guided LLM Workflow Studio for Measuring Legislative Delegation and Discretion"
-date-released: 2026-08-13
+date-released: 2026-12-22
+doi: "10.5281/zenodo.25546340"
 url: "https://github.com/hj2713/Law-Delegation"
 repository-code: "https://github.com/hj2713/Law-Delegation"
 type: software

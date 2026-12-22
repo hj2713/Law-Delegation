@@ -43,16 +43,17 @@ const CITATIONS: Record<CitationTarget, CitationData> = {
     title: "Law Delegation Platform (Software & Multi-Model Workflows)",
     subtitle: "Columbia SIPA Empirical Legislative Coding Workbench",
     bibFilename: "law_delegation_platform.bib",
-    linkText: "GitHub Repository & Release",
-    linkUrl: "https://github.com/hj2713/Law-Delegation",
-    apa: `Jhawar, H., & O'Halloran, S. (2026). Law Delegation Platform: Theory-Guided LLM Workflow Studio for Measuring Legislative Delegation and Discretion [Computer software]. Columbia University SIPA. https://github.com/hj2713/Law-Delegation`,
-    chicago: `Jhawar, Himanshu, and Sharyn O'Halloran. "Law Delegation Platform: Theory-Guided LLM Workflow Studio for Measuring Legislative Delegation and Discretion." Computer software. Columbia University SIPA, 2026. https://github.com/hj2713/Law-Delegation.`,
+    linkText: "Zenodo Archive (DOI)",
+    linkUrl: "https://doi.org/10.5281/zenodo.25546340",
+    apa: `Jhawar, H., & O'Halloran, S. (2026). Law Delegation Platform: Theory-Guided LLM Workflow Studio for Measuring Legislative Delegation and Discretion [Computer software]. Zenodo / Columbia University SIPA. https://doi.org/10.5281/zenodo.25546340`,
+    chicago: `Jhawar, Himanshu, and Sharyn O'Halloran. "Law Delegation Platform: Theory-Guided LLM Workflow Studio for Measuring Legislative Delegation and Discretion." Computer software. Zenodo / Columbia University SIPA, 2026. https://doi.org/10.5281/zenodo.25546340.`,
     bibtex: `@software{jhawar_ohalloran_2026_lawdelegation,
   author    = {Jhawar, Himanshu and O'Halloran, Sharyn},
   title     = {Law Delegation Platform: Theory-Guided LLM Workflow Studio for Measuring Legislative Delegation and Discretion},
   year      = {2026},
-  publisher = {Columbia University SIPA},
-  url       = {https://github.com/hj2713/Law-Delegation}
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25546340},
+  url       = {https://doi.org/10.5281/zenodo.25546340}
 }`,
   },
   book: {
@@ -137,7 +138,7 @@ export function CiteUsModal({ open, onOpenChange }: CiteUsModalProps) {
               }`}
             >
               <Laptop className="w-3.5 h-3.5 text-primary shrink-0" />
-              <span className="truncate">1. Software (Pre-DOI)</span>
+              <span className="truncate">1. Software Platform (2026, DOI)</span>
             </button>
             <button
               type="button"
@@ -237,14 +238,14 @@ export function CiteUsModal({ open, onOpenChange }: CiteUsModalProps) {
             <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
             <div>
               <span className="font-semibold text-foreground">How Citations Are Counted: </span>
-              A plain GitHub link gives proper attribution, but{" "}
-              <span className="font-medium text-foreground">Google Scholar</span>,{" "}
+              Both entries carry permanent DOIs (the software archive via{" "}
+              <span className="font-medium text-foreground">Zenodo</span> and the 1999 book via{" "}
+              <span className="font-medium text-foreground">Cambridge University Press</span>). When published papers
+              or preprints cite these DOIs, indexing services including{" "}
+              <span className="font-medium text-foreground">DataCite</span>,{" "}
+              <span className="font-medium text-foreground">Crossref</span>,{" "}
               <span className="font-medium text-foreground">Semantic Scholar</span>, and{" "}
-              <span className="font-medium text-foreground">Crossref</span> do <strong>not</strong>{" "}
-              reliably auto-count citations without a persistent DOI. To earn tracked citation counts, archive a
-              release on <span className="font-medium text-foreground">Zenodo</span> (free DOI for GitHub repos) or
-              cite the published paper / preprint (arXiv or SSRN) once posted. The 1999 Cambridge University Press
-              book already has an active DOI.
+              <span className="font-medium text-foreground">Google Scholar</span> track attribution automatically.
             </div>
           </div>
         </div>

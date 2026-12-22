@@ -221,8 +221,9 @@ const BIBTEX_PLATFORM = `@software{jhawar_ohalloran_2026_lawdelegation,
   author    = {Jhawar, Himanshu and O'Halloran, Sharyn},
   title     = {Law Delegation Platform: Theory-Guided LLM Workflow Studio for Measuring Legislative Delegation and Discretion},
   year      = {2026},
-  publisher = {Columbia University SIPA},
-  url       = {https://github.com/hj2713/Law-Delegation}
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25546340},
+  url       = {https://doi.org/10.5281/zenodo.25546340}
 }`;
 
 const BIBTEX_BOOK = `@book{epstein1999delegating,
@@ -1295,19 +1296,28 @@ export function DocumentationPage() {
                     <div className="space-y-3 pt-1">
                       <h3 className="text-base font-semibold text-foreground">Citations &amp; attribution</h3>
                       <p className="text-sm leading-relaxed text-muted-foreground">
-                        Two citations are provided below for different purposes: <strong>1.</strong> the published 1999 foundational theory book by Epstein &amp; O&apos;Halloran (which already has an active DOI), and <strong>2.</strong> an optional pre-DOI software reference for the{" "}
+                        Two DOI-backed citations are provided below: <strong>1.</strong> the published 1999 foundational theory book by Epstein &amp; O&apos;Halloran, and <strong>2.</strong> the archived 2026 software platform (
+                        <a
+                          href="https://doi.org/10.5281/zenodo.25546340"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-primary hover:underline"
+                        >
+                          Zenodo DOI
+                        </a>{" "}
+                        ·{" "}
                         <a
                           href="https://github.com/hj2713/Law-Delegation"
                           target="_blank"
                           rel="noopener noreferrer"
                           className="font-medium text-primary hover:underline"
                         >
-                          Law-Delegation repository
-                        </a>{" "}
-                        until a paper is published or a release is archived on Zenodo. Open <strong>Cite Us</strong> inside the workspace header for APA 7th, Chicago, and downloadable <code className={inlineCode}>.bib</code> files.
+                          GitHub repository
+                        </a>
+                        ). Open <strong>Cite Us</strong> inside the workspace header for APA 7th, Chicago, and downloadable <code className={inlineCode}>.bib</code> files.
                       </p>
                       <CodeSnippet label="1. epstein_ohalloran_1999.bib (Published Book · DOI)" code={BIBTEX_BOOK} />
-                      <CodeSnippet label="2. law_delegation_platform.bib (Optional Software · Pre-DOI)" code={BIBTEX_PLATFORM} />
+                      <CodeSnippet label="2. law_delegation_platform.bib (Archived Software · Zenodo DOI)" code={BIBTEX_PLATFORM} />
                     </div>
                   </section>
                 )}
