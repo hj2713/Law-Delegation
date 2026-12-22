@@ -28,6 +28,7 @@ backend/data/
 backend/gcp-key.json
 backups/
 /handover/
+Updates/Sample_Paper/O'Halloran_SEAI_WP2_PolicyWorkExhibit WP2.docx
 
 # OS
 .DS_Store
@@ -47,6 +48,7 @@ coverage.xml
 *.lcov
 
 # Logs
+/logs/
 *.log
 *.db
 
