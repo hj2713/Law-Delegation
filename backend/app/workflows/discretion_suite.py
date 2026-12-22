@@ -806,9 +806,9 @@ def professor_discretion_prompt_suite_definition() -> dict[str, Any]:
         "metadata": {
             "workflow_family": "professor_discretion_prompt_suite",
             "source_prompt_files": [
-                "Updates/new prompts/AI_EPR_Discretion_Cascade_Prompt8_v2.txt",
-                "Updates/new prompts/m9.txt",
-                "Updates/new prompts/b3.txt",
+                "Updates/cascade_prompts/discretion_cascade_v2.md",
+                "Updates/cascade_prompts/discretion_cascade_m9.md",
+                "Updates/cascade_prompts/discretion_cascade_b3.md",
                 "Updates/Prompts/Prompt_v8.txt",
             ],
         },

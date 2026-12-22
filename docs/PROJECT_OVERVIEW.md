@@ -68,7 +68,7 @@ Core stack:
 
 ## Project Management Rule
 
-Stable project docs (`README.md`, `CITATION.cff`, `docs/AIM_OF_PROJECT.md`, `docs/FEATURES.md`) should explain:
+Stable project docs (`README.md`, `CITATION.cff`, `docs/PROJECT_OVERVIEW.md`, `docs/FEATURES.md`) should explain:
 
 1. What the platform is and why it exists.
 2. What capabilities and architecture it ships.

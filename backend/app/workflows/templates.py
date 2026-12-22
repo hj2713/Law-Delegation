@@ -1,7 +1,7 @@
 from typing import Any, Dict
 
-from app.workflows.professor_discretion_suite import professor_discretion_prompt_suite_definition
-from app.workflows.professor_discretion_suite_detailed import professor_discretion_prompt_suite_detailed_definition
+from app.workflows.discretion_suite import professor_discretion_prompt_suite_definition
+from app.workflows.discretion_suite_detailed import professor_discretion_prompt_suite_detailed_definition
 from app.workflows.discretion_builder import compile_workflow_definition, default_builder_metadata
 
 

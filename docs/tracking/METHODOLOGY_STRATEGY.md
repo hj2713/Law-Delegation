@@ -4,7 +4,7 @@ This file is the living strategy log for improving Law Delegation beyond prompt-
 
 Future agents should read this file before proposing architecture, prompt, benchmark, or research-method changes. Update it whenever the team tries, rejects, accepts, or revises a methodology. The purpose is to preserve the research trail for product management, future engineering decisions, and possible academic publication.
 
-Stable product vision belongs in `README.md` and `Setup-Files/AIM_OF_PROJECT.md`. Active benchmark cases belong in `Project-Tracking/BENCHMARK_LOG.md`. This file sits between them: it records the reasoning behind methodology choices.
+Stable product vision belongs in `README.md` and `docs/PROJECT_OVERVIEW.md`. Active benchmark cases belong in `docs/tracking/BENCHMARK_LOG.md`. This file sits between them: it records the reasoning behind methodology choices.
 
 ---
 
@@ -17,7 +17,7 @@ Recent large-sample results:
 | Prompt | False labels correct | True labels correct | Notes |
 | --- | ---: | ---: | --- |
 | `Prompt_v8.txt` | 7/8 | 148/161 | Stricter. Better at rejecting non-delegation, but creates more false negatives. |
-| `Prompt_v.7_Stage-1_v.4.txt` | 4/8 | 156/161 | Looser. Better true-label recall, but misses half of the rare false cases. |
+| `Prompt_v7_stage1_v4.txt` | 4/8 | 156/161 | Looser. Better true-label recall, but misses half of the rare false cases. |
 
 Important interpretation:
 

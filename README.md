@@ -9,7 +9,7 @@ Rather than functioning as a generic legal chatbot, the platform provides an aud
 > **Handover & Replication Guides**
 > - Deployment & Transfer Runbook: [`docs/handover/DEPLOY_AND_TRANSFER_RUNBOOK.md`](docs/handover/DEPLOY_AND_TRANSFER_RUNBOOK.md)
 > - Replication Package V04: [`handover/2026-12-21_Replication_Package_V04/REPLICATION_README.md`](handover/2026-12-21_Replication_Package_V04/REPLICATION_README.md)
-> - Project Aim & Features: [`docs/AIM_OF_PROJECT.md`](docs/AIM_OF_PROJECT.md) · [`docs/FEATURES.md`](docs/FEATURES.md)
+> - Project Overview & Features: [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) · [`docs/FEATURES.md`](docs/FEATURES.md)
 > - Active Tracking & Decisions: [`docs/tracking/`](docs/tracking/)
 
 ---

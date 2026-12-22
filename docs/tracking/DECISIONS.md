@@ -16,7 +16,7 @@ Implication:
 ## 2026-06-20 - Stable Docs Are Not Issue Logs
 
 Decision:
-`README.md`, `Setup-Files/AIM_OF_PROJECT.md`, and `Setup-Files/FEATURES.md` should describe product vision, architecture, and capabilities. They should not contain temporary debugging details or one-off benchmark incidents.
+`README.md`, `docs/PROJECT_OVERVIEW.md`, and `docs/FEATURES.md` should describe product vision, architecture, and capabilities. They should not contain temporary debugging details or one-off benchmark incidents.
 
 Reason:
 The project moves quickly. If transient details are placed in stable docs, future agents may treat stale problems as permanent truth.
@@ -55,4 +55,4 @@ Reason:
 The professor's process is a staged and reproducible coding methodology. Re-entering prompts and columns per campaign duplicates the method, obscures intermediate results, prevents safe deterministic shortcuts, and makes comparisons across document sets harder to reproduce.
 
 Implication:
-Build a workflow library and builder as a separate product surface. Use a validated DAG as the executable model, keep canvas layout separate, prohibit arbitrary pasted code, and preserve node-level inputs, outputs, provenance, costs, and histories. Existing campaigns will be migrated through generated legacy workflow drafts rather than destructively rewritten. See `Project-Tracking/RULE_ENGINE_IMPLEMENTATION_PLAN.md`.
+Build a workflow library and builder as a separate product surface. Use a validated DAG as the executable model, keep canvas layout separate, prohibit arbitrary pasted code, and preserve node-level inputs, outputs, provenance, costs, and histories. Existing campaigns will be migrated through generated legacy workflow drafts rather than destructively rewritten. See `docs/tracking/RULE_ENGINE_PLAN.md`.

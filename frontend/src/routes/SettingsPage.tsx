@@ -26,7 +26,7 @@ import {
 import { API_BASE_URL } from "@/constants";
 import { useAuthContext } from "@/context/AuthContext";
 import { HeaderBar } from "@/components/ui/HeaderBar";
-import byokVaultPng from "@/assets/byok-vault.png";
+const byokVaultPng = "/byok-vault.png";
 
 interface UsageSummary {
   input_tokens: number;

@@ -21,7 +21,7 @@ Rewrote the stable project docs so they describe vision, product surface, archit
 
 Files:
 1. `README.md`
-2. `Setup-Files/AIM_OF_PROJECT.md`
+2. `docs/PROJECT_OVERVIEW.md`
 3. `Setup-Files/FEATURES.md`
 
 Follow-Up:

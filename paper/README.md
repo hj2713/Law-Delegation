@@ -8,8 +8,8 @@ This folder is an Overleaf-ready two-column LaTeX paper package.
 - `references.bib`: bibliography
 - `figures/hitl_workflow.tex`: original vector human-in-the-loop diagram
 - `figures/workflow_dag.tex`: original vector workflow-architecture diagram
-- `figures/Workflow.png`: product screenshot of the workflow graph
-- `figures/AI_Benchmark.png`: product screenshot of benchmark-comparison cards
+- `figures/workflow.png`: product screenshot of the workflow graph
+- `figures/ai_benchmark.png`: product screenshot of benchmark-comparison cards
 - `figures/README.md`: figure notes
 
 ## Compile

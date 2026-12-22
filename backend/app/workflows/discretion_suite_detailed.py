@@ -945,7 +945,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
             ],
             ["prompt_v8_delegation_gate.delegate_law", "prompt_v8_delegation_gate.delegation_rationale", "prompt_v8_delegation_gate.delegation_evidence"],
             prompt_provenance=_prov(
-                "Updates/new prompts/AI_EPR_Discretion_Cascade_Prompt8_v2.md",
+                "Updates/cascade_prompts/discretion_cascade_v2.md",
                 ["Use this sequence", "Definitions"],
                 "workflow_split_from_source",
             ),
@@ -969,7 +969,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "actor_identification.actor_evidence",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/AI_EPR_Discretion_Cascade_Prompt8_v2.md",
+                "Updates/cascade_prompts/discretion_cascade_v2.md",
                 ["Use this sequence", "Definitions"],
                 "workflow_split_from_source",
             ),
@@ -993,7 +993,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "delegated_authority_extraction.delegated_authority_evidence",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/AI_EPR_Discretion_Cascade_Prompt8_v2.md",
+                "Updates/cascade_prompts/discretion_cascade_v2.md",
                 ["Calibration Module", "Affirmative discretion signals"],
                 "workflow_split_from_source",
             ),
@@ -1017,7 +1017,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "delegated_authority_extraction.delegated_authority_evidence",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/AI_EPR_Discretion_Cascade_Prompt8_v2.md",
+                "Updates/cascade_prompts/discretion_cascade_v2.md",
                 ["Calibration Module", "Constraint signals"],
                 "workflow_split_from_source",
             ),
@@ -1043,7 +1043,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "constraint_signals.constraint_signal_rationale",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/AI_EPR_Discretion_Cascade_Prompt8_v2.md",
+                "Updates/cascade_prompts/discretion_cascade_v2.md",
                 ["Rank Discipline", "Anti-inflation rule"],
                 "workflow_split_from_source",
             ),
@@ -1068,7 +1068,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "scope_and_centrality_assessment.scope_and_centrality_rationale",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/AI_EPR_Discretion_Cascade_Prompt8_v2.md",
+                "Updates/cascade_prompts/discretion_cascade_v2.md",
                 ["Use this sequence", "Definitions"],
                 "workflow_split_from_source",
             ),
@@ -1097,7 +1097,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway_rationale",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/AI_EPR_Discretion_Cascade_Prompt8_v2.md",
+                "Updates/cascade_prompts/discretion_cascade_v2.md",
                 ["Use this sequence", "Affirmative discretion signals", "Constraint signals", "Anti-inflation rule"],
                 "workflow_split_from_source",
             ),
@@ -1124,7 +1124,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/AI_EPR_Discretion_Cascade_Prompt8_v2.md",
+                "Updates/cascade_prompts/discretion_cascade_v2.md",
                 ["Stage 2: Minimal discretion screen", "Anti-inflation rule"],
                 "verbatim_plus_output_schema",
             ),
@@ -1173,7 +1173,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/AI_EPR_Discretion_Cascade_Prompt8_v2.md",
+                "Updates/cascade_prompts/discretion_cascade_v2.md",
                 ["Stage 3: Limited versus substantial discretion screen", "Anti-inflation rule"],
                 "verbatim_plus_output_schema",
             ),
@@ -1224,7 +1224,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/AI_EPR_Discretion_Cascade_Prompt8_v2.md",
+                "Updates/cascade_prompts/discretion_cascade_v2.md",
                 ["Stage 4: Substantial versus high discretion screen", "Anti-inflation rule"],
                 "verbatim_plus_output_schema",
             ),
@@ -1281,7 +1281,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "inventory_synthesis.inventory_rationale",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/AI_EPR_Discretion_Cascade_Prompt8_v2.md",
+                "Updates/cascade_prompts/discretion_cascade_v2.md",
                 ["Stage 2: Minimal discretion screen", "Stage 3: Limited versus substantial discretion screen", "Stage 4: Substantial versus high discretion screen"],
                 "workflow_split_from_source",
             ),
@@ -1308,7 +1308,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/AI_EPR_Discretion_Cascade_Prompt8_v2.md",
+                "Updates/cascade_prompts/discretion_cascade_v2.md",
                 ["Boundary rules", "Anti-inflation rule"],
                 "verbatim_plus_output_schema",
             ),
@@ -1337,7 +1337,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/AI_EPR_Discretion_Cascade_Prompt8_v2.md",
+                "Updates/cascade_prompts/discretion_cascade_v2.md",
                 ["Recalibration rule"],
                 "verbatim_plus_output_schema",
             ),
@@ -1383,7 +1383,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/m9.md",
+                "Updates/cascade_prompts/discretion_cascade_m9.md",
                 ["Rank Discipline", "Discretion Ranks", "Anti-inflation rule"],
                 "workflow_split_from_source",
             ),
@@ -1411,7 +1411,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/m9.md",
+                "Updates/cascade_prompts/discretion_cascade_m9.md",
                 ["Rank Discipline", "Discretion Ranks", "Anti-inflation rule"],
                 "verbatim_plus_output_schema",
             ),
@@ -1435,7 +1435,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/m9.md",
+                "Updates/cascade_prompts/discretion_cascade_m9.md",
                 ["Boundary rules", "Anti-inflation rule"],
                 "workflow_split_from_source",
             ),
@@ -1464,7 +1464,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/m9.md",
+                "Updates/cascade_prompts/discretion_cascade_m9.md",
                 ["Recalibration rule"],
                 "workflow_split_from_source",
             ),
@@ -1511,7 +1511,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/b3.md",
+                "Updates/cascade_prompts/discretion_cascade_b3.md",
                 ["Stage 2: 0=(1,2) vs. 1=(3,4)", "Anti-inflation rule"],
                 "verbatim_plus_output_schema",
             ),
@@ -1547,7 +1547,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/b3.md",
+                "Updates/cascade_prompts/discretion_cascade_b3.md",
                 ["Stage 3a: 0=1 vs. 1=2", "Anti-inflation rule"],
                 "verbatim_plus_output_schema",
             ),
@@ -1575,7 +1575,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/b3.md",
+                "Updates/cascade_prompts/discretion_cascade_b3.md",
                 ["Stage 3b: 0=3 vs. 1=4", "Anti-inflation rule"],
                 "verbatim_plus_output_schema",
             ),
@@ -1601,7 +1601,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "inventory_synthesis.inventory_rationale",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/b3.md",
+                "Updates/cascade_prompts/discretion_cascade_b3.md",
                 ["Stage 2: 0=(1,2) vs. 1=(3,4)", "Stage 3a: 0=1 vs. 1=2", "Stage 3b: 0=3 vs. 1=4"],
                 "workflow_split_from_source",
             ),
@@ -1626,7 +1626,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/b3.md",
+                "Updates/cascade_prompts/discretion_cascade_b3.md",
                 ["Boundary rules", "Anti-inflation rule"],
                 "workflow_split_from_source",
             ),
@@ -1656,7 +1656,7 @@ def professor_discretion_prompt_suite_detailed_definition() -> dict[str, Any]:
                 "residual_leeway_assessment.residual_leeway",
             ],
             prompt_provenance=_prov(
-                "Updates/new prompts/b3.md",
+                "Updates/cascade_prompts/discretion_cascade_b3.md",
                 ["Recalibration rule"],
                 "workflow_split_from_source",
             ),

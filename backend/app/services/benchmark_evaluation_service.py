@@ -207,7 +207,7 @@ class BenchmarkEvaluationService:
 
     def __init__(self, db_session_factory=get_db_session, benchmark_path: Path | None = None):
         self.db_session_factory = db_session_factory
-        self.benchmark_path = benchmark_path or Path(__file__).resolve().parents[3] / "Updates" / "Test - Summary of all laws.csv"
+        self.benchmark_path = benchmark_path or Path(__file__).resolve().parents[3] / "Updates" / "ground_truth_benchmark.csv"
 
     def _read_professor_benchmark(self) -> list[dict[str, str]]:
         if not self.benchmark_path.exists():

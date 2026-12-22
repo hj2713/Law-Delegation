@@ -17,15 +17,15 @@ Target Table 3 dashboards (169 unique laws, 338 dashboard_documents rows):
 
 Usage:
   # 1. Inspect local SQLite only (no DATABASE_URL needed):
-  backend/venv/bin/python scripts/sync_table3_local_to_supabase.py --local-inspect
+  backend/venv/bin/python scripts/sync_benchmark_table_to_supabase.py --local-inspect
 
   # 2. Dry-run against Supabase (default, strictly read-only):
   export DATABASE_URL="postgresql://user:pass@host:5432/postgres?sslmode=require"
-  backend/venv/bin/python scripts/sync_table3_local_to_supabase.py
+  backend/venv/bin/python scripts/sync_benchmark_table_to_supabase.py
 
   # 3. Apply missing rows into a specific Supabase workspace:
   export DATABASE_URL="postgresql://user:pass@host:5432/postgres?sslmode=require"
-  backend/venv/bin/python scripts/sync_table3_local_to_supabase.py --apply --workspace-id ws_prod_00000001
+  backend/venv/bin/python scripts/sync_benchmark_table_to_supabase.py --apply --workspace-id ws_prod_00000001
 """
 
 from __future__ import annotations

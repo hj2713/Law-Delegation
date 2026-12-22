@@ -21,7 +21,7 @@ import { WorkflowTraceGraph } from "@/features/workflows/WorkflowTraceGraph";
 import { workflowApi } from "@/lib/workflowApi";
 import { useAvailableModels } from "@/hooks/useAvailableModels";
 import type { WorkflowDefinition } from "@/types/workflow";
-import workflowStepsSvg from "@/assets/workflow-steps.svg";
+const workflowStepsSvg = "/workflow-steps.svg";
 import { downloadCsv, downloadJson, sanitizeFilename } from "@/utils/download";
 import {
   ModelCostOverviewChart,

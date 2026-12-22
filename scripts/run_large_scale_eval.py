@@ -19,7 +19,7 @@ sys.path.insert(0, backend_dir)
 try:
     from app.core.config import settings
     from app.workflows.executor import WorkflowExecutor
-    from app.workflows.professor_discretion_suite_detailed import professor_discretion_prompt_suite_detailed_definition
+    from app.workflows.discretion_suite_detailed import professor_discretion_prompt_suite_detailed_definition
 except ImportError as e:
     print(f"Error importing backend components: {e}")
     sys.exit(1)
@@ -140,7 +140,7 @@ def main():
     print(f"Cwd: {os.getcwd()}")
     
     # 1. Load benchmark from CSV
-    csv_path = os.path.join(root_dir, "Updates", "Test - Summary of all laws.csv")
+    csv_path = os.path.join(root_dir, "Updates", "ground_truth_benchmark.csv")
     if not os.path.exists(csv_path):
         print(f"Benchmark CSV not found at: {csv_path}")
         sys.exit(1)
